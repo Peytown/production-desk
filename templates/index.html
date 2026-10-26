@@ -2,10 +2,21 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+
+    <!-- Make the layout adapt correctly to phones and tablets. (Phones/Tablets is a TBD) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Dashboard | Production Desk</title>
+    <title>Production Desk</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Load the main stylesheet from Flask's static folder. -->
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='styles.css') }}"
@@ -13,13 +24,99 @@
 </head>
 
 <body>
-    <header>
-        <h1>Production Desk</h1>
+    <header class="site-header">
+        <a class="logo" href="/">Production Desk</a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="#preview">Features</a>
+
+            <!-- Login and account creation will become Flask routes later. -->
+            <a href="#">Log in</a>
+            <a class="button button-small" href="#">Create account</a>
+        </nav>
     </header>
 
     <main>
-        <p>Welcome to your creator workspace.</p>
-        <h2>Your projects</h2>
+        <section class="hero">
+            <div class="hero-content">
+                <p class="eyebrow">
+                    A workspace built for video creators
+                </p>
+
+                <h1>
+                    Plan a researched video without losing the thread.
+                </h1>
+
+                <p class="hero-description">
+                    Keep research, script sections, production tasks, and
+                    progress connected inside one organized project.
+                </p>
+
+                <!--
+                    These buttons will eventually connect to account creation
+                    and a more detailed features section.
+                -->
+                <div class="hero-actions">
+                    <a class="button" href="#">Start a project</a>
+
+                    <a class="button button-secondary" href="#preview">
+                        See how it works
+                    </a>
+                </div>
+            </div>
+
+            <!--
+                Static product preview demonstrating the type of information
+                that will appear inside a real Production Desk project.
+
+                When logged in, the product preview will display your
+                current project.
+            -->
+            <div class="project-preview" id="preview">
+                <div class="preview-heading">
+                    <div>
+                        <p class="preview-label">Project snapshot</p>
+                        <h2>Why We Remember Stories</h2>
+                    </div>
+
+                    <span class="status">In progress</span>
+                </div>
+
+                <!-- Example project completion information. -->
+                <div class="progress-label">
+                    <span>Overall progress</span>
+                    <span>60%</span>
+                </div>
+
+                <!--
+                    The width of progress-value controls how full the
+                    progress bar appears.
+                -->
+                <div class="progress-track">
+                    <div class="progress-value"></div>
+                </div>
+
+                <!-- Example research information. -->
+                <div class="preview-card">
+                    <span class="card-accent research-accent"></span>
+
+                    <div>
+                        <p class="card-label">Research</p>
+                        <p>8 notes and 5 sources saved</p>
+                    </div>
+                </div>
+
+                <!-- Example script information. -->
+                <div class="preview-card">
+                    <span class="card-accent writing-accent"></span>
+
+                    <div>
+                        <p class="card-label">Script</p>
+                        <p>3 of 5 sections completed</p>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 </body>
 </html>
