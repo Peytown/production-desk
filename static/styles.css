@@ -1,0 +1,26 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #202020;
+    background-color: #f7f7f9;
+}
+
+header {
+    padding: 24px 40px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #dddddd;
+}
+
+header h1 {
+    margin: 0;
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 40px;
+}
