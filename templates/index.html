@@ -76,24 +76,21 @@
                 <div class="preview-heading">
                     <div>
                         <p class="preview-label">Project snapshot</p>
-                        <h2>Why We Remember Stories</h2>
+                        <h2 id="preview-title">Why We Remember Stories</h2>
                     </div>
 
-                    <span class="status">In progress</span>
+                    <span class="status" id="preview-status">In progress</span>
                 </div>
 
                 <!-- Example project completion information. -->
                 <div class="progress-label">
                     <span>Overall progress</span>
-                    <span>60%</span>
+                    <span id="preview-progress-text">60%</span>
                 </div>
 
-                <!--
-                    The width of progress-value controls how full the
-                    progress bar appears.
-                -->
+                <!-- JavaScript changes the width of this progress bar. -->
                 <div class="progress-track">
-                    <div class="progress-value"></div>
+                    <div class="progress-value" id="preview-progress-bar"></div>
                 </div>
 
                 <!-- Example research information. -->
@@ -102,7 +99,7 @@
 
                     <div>
                         <p class="card-label">Research</p>
-                        <p>8 notes and 5 sources saved</p>
+                        <p id="preview-research">8 notes and 5 sources saved</p>
                     </div>
                 </div>
 
@@ -112,11 +109,13 @@
 
                     <div>
                         <p class="card-label">Script</p>
-                        <p>3 of 5 sections completed</p>
+                        <p id="preview-script">3 of 5 sections completed</p>
                     </div>
                 </div>
             </div>
         </section>
     </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>

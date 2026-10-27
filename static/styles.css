@@ -55,7 +55,7 @@ a {
 }
 
 
-/* Production Desk wordmark in the upper left corner of the page (possible change if there is a logo). */
+/* Production Desk in the upper left corner of the page (possible change if there is a logo). */
 .logo {
     font-family: "Space Grotesk", sans-serif;
     font-size: 1.55rem;
@@ -287,7 +287,8 @@ h1 {
     This will eventually be calculated using real project data when logged in.)
 */
 .progress-value {
-    width: 60%;
+    width: 0;
+    transition: width 0.6s ease;
     height: 100%;
 
     border-radius: inherit;
