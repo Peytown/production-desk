@@ -24,7 +24,7 @@
 </head>
 
 <body>
-    <header class="site-header">
+    <header class="site-header fade-in fade-delay-1">
         <a class="logo" href="/">Production Desk</a>
 
         <nav class="site-nav" aria-label="Main navigation">
@@ -39,15 +39,29 @@
     <main>
         <section class="hero">
             <div class="hero-content">
-                <p class="eyebrow">
+                <p class="eyebrow fade-in fade-delay-2">
                     A workspace built for video creators
                 </p>
 
-                <h1>
-                    Plan a researched video without losing the thread.
+                <h1 class="typing-heading">
+                    <!--
+                        This invisible copy reserves enough space for the completed
+                        headline so the page does not shift while the text is typed.
+                    -->
+                    <span class="heading-placeholder" aria-hidden="true">
+                        Plan a researched video without losing the thread.
+                    </span>
+
+                    <span
+                        class="heading-typed"
+                        id="hero-title"
+                        data-text="Plan a researched video without losing the thread."
+                    >
+                        Plan a researched video without losing the thread.
+                    </span>
                 </h1>
 
-                <p class="hero-description">
+                <p class="hero-description fade-in fade-delay-3">
                     Keep research, script sections, production tasks, and
                     progress connected inside one organized project.
                 </p>
@@ -56,7 +70,7 @@
                     These buttons will eventually connect to account creation
                     and a more detailed features section.
                 -->
-                <div class="hero-actions">
+                <div class="hero-actions fade-in fade-delay-4">
                     <a class="button" href="#">Start a project</a>
 
                     <a class="button button-secondary" href="#preview">
@@ -72,7 +86,7 @@
                 When logged in, the product preview will display your
                 current project.
             -->
-            <div class="project-preview" id="preview">
+            <div class="project-preview fade-in fade-delay-3" id="preview">
                 <div class="preview-heading">
                     <div>
                         <p class="preview-label">Project snapshot</p>

@@ -339,6 +339,98 @@ h1 {
 }
 
 
+/* -------- Fades -------- */
+
+
+/* Elements enter the page by fading upward slightly. */
+.fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fade-in-up 0.7s ease forwards;
+}
+
+/* Stagger the entrance of different page elements. */
+.fade-delay-1 {
+    animation-delay: 0.1s;
+}
+
+.fade-delay-2 {
+    animation-delay: 0.25s;
+}
+
+.fade-delay-3 {
+    animation-delay: 0.45s;
+}
+
+.fade-delay-4 {
+    animation-delay: 0.65s;
+}
+
+/* Final position for the fade-in animation. */
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/*
+    Both headline copies occupy the same space. The hidden copy
+    prevents the page from moving while letters are added.
+*/
+.typing-heading {
+    display: grid;
+}
+
+.typing-heading > span {
+    grid-area: 1 / 1;
+}
+
+.heading-placeholder {
+    visibility: hidden;
+}
+
+/* The cursor appears only while JavaScript is typing. */
+.heading-typed.is-typing::after {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 0.9em;
+    margin-left: 5px;
+    background-color: currentColor;
+    animation: cursor-blink 0.7s steps(1) infinite;
+    vertical-align: -0.05em;
+}
+
+@keyframes cursor-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/*
+    Respect users who have disabled motion effects in their
+    operating-system accessibility settings.
+*/
+@media (prefers-reduced-motion: reduce) {
+    .fade-in {
+        opacity: 1;
+        transform: none;
+        animation: none;
+    }
+
+    .heading-typed.is-typing::after {
+        display: none;
+    }
+}
+
+
+
 /* -------- Responsive layout -------- */
 
 

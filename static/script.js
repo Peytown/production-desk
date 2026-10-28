@@ -21,7 +21,7 @@ const sampleProjects = [
         script: "1 of 6 sections completed"
     },
     {
-        title: "The Rise of Virtual Idols",
+        title: "Why the NBA Looks Completely Different Today",
         status: "Editing",
         progress: 82,
         research: "15 notes and 9 sources saved",
@@ -95,4 +95,51 @@ document.addEventListener("DOMContentLoaded", () => {
     progressBar.style.width = `${selectedProject.progress}%`;
     research.textContent = selectedProject.research;
     script.textContent = selectedProject.script;
+});
+
+/*
+    Type the landing-page headline one character at a time.
+
+*/
+document.addEventListener("DOMContentLoaded", () => {
+    const heroTitle = document.getElementById("hero-title");
+
+    // Check whether the user prefers reduced animation.
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    // Stop if the heading is missing or motion is disabled.
+    if (!heroTitle || reducedMotion) {
+        return;
+    }
+
+    const completeText = heroTitle.dataset.text;
+    let characterIndex = 0;
+
+    // Clear the visible copy before typing begins.
+    heroTitle.textContent = "";
+    heroTitle.classList.add("is-typing");
+
+    function typeNextCharacter() {
+        characterIndex += 1;
+
+        heroTitle.textContent = completeText.slice(
+            0,
+            characterIndex
+        );
+
+        if (characterIndex < completeText.length) {
+            // Lower numbers produce faster typing.
+            window.setTimeout(typeNextCharacter, 35);
+        } else {
+            // Remove the blinking cursor shortly after completion.
+            window.setTimeout(() => {
+                heroTitle.classList.remove("is-typing");
+            }, 700);
+        }
+    }
+
+    // Brief delay before the headline begins typing.
+    window.setTimeout(typeNextCharacter, 250);
 });
