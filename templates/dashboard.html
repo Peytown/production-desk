@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Your Projects | Production Desk</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='styles.css') }}"
+    >
+</head>
+
+<body class="dashboard-body">
+    <header class="dashboard-header">
+        <a
+            class="dashboard-logo"
+            href="{{ url_for('landing_page') }}"
+        >
+            Production Desk
+        </a>
+
+        <nav
+            class="dashboard-navigation"
+            aria-label="Application navigation"
+        >
+            <a
+                class="dashboard-nav-link dashboard-nav-active"
+                href="{{ url_for('dashboard') }}"
+            >
+                Projects
+            </a>
+
+            <!-- These will become real routes later... placeholders for now. -->
+            <a class="dashboard-nav-link" href="#">
+                New Project
+            </a>
+
+            <a class="dashboard-nav-link" href="#">
+                Profile
+            </a>
+        </nav>
+    </header>
+
+    <main class="dashboard-main">
+        <!-- Page heading and primary action. -->
+        <div class="dashboard-title-row">
+            <div>
+                <p class="dashboard-eyebrow">
+                    Project workspace
+                </p>
+
+                <h1>Your Projects</h1>
+            </div>
+
+            <a class="dashboard-create-button" href="#">
+                <span aria-hidden="true">+</span>
+                Create New Project
+            </a>
+        </div>
+
+        <!-- Active project section. -->
+        <section
+            class="dashboard-section"
+            aria-labelledby="active-projects-heading"
+        >
+            <h2
+                class="dashboard-section-heading"
+                id="active-projects-heading"
+            >
+                Active projects
+            </h2>
+
+            <div class="dashboard-project-grid">
+                {% for project in active_projects %}
+                    <article class="dashboard-project-card">
+                        <h3>{{ project.title }}</h3>
+
+                        <div class="dashboard-project-meta">
+                            <span>
+                                Stage:
+                                <strong>{{ project.stage }}</strong>
+                            </span>
+
+                            <span>
+                                Due:
+                                <strong>{{ project.due_date }}</strong>
+                            </span>
+                        </div>
+
+                        <!--
+                            The progress value and bar width come from
+                            the temporary project information in app.py.
+                        -->
+                        <div
+                            class="dashboard-progress-track"
+                            role="progressbar"
+                            aria-label="{{ project.title }} progress"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="{{ project.progress }}"
+                        >
+                            <div
+                                class="dashboard-progress-value"
+                                style="width: {{ project.progress }}%;"
+                            ></div>
+                        </div>
+
+                        <div class="dashboard-card-footer">
+                            <span class="dashboard-progress-number">
+                                {{ project.progress }}%
+                            </span>
+
+                            <a
+                                class="dashboard-open-button"
+                                href="#"
+                            >
+                                Open Project
+                            </a>
+                        </div>
+                    </article>
+                {% else %}
+                    <!-- This appears if no active projects exist. -->
+                    <div class="dashboard-empty-state">
+                        <h3>No active projects</h3>
+
+                        <p>
+                            Create a project to begin organizing your
+                            research, script, and production tasks.
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Archived project section. -->
+        <section
+            class="dashboard-section"
+            aria-labelledby="archived-projects-heading"
+        >
+            <h2
+                class="dashboard-section-heading"
+                id="archived-projects-heading"
+            >
+                Archived projects
+            </h2>
+
+            {% if archived_projects %}
+                <div class="dashboard-project-grid">
+                    {% for project in archived_projects %}
+                        <article class="dashboard-project-card">
+                            <h3>{{ project.title }}</h3>
+
+                            <a
+                                class="dashboard-open-button"
+                                href="#"
+                            >
+                                Open Project
+                            </a>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <!-- 
+                    Will have to do some more testing with this to figure out whether
+                    or not I like it.
+                -->
+                <div class="dashboard-archive-empty">
+                    <h3>No archived projects</h3>
+
+                    <p>
+                        Projects that you archive will appear here.
+                    </p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
