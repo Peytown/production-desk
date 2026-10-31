@@ -763,3 +763,150 @@ Really like the look of this, probably won't change. */
         gap: 0.35rem;
     }
 }
+
+
+
+/* -------- NEW PROJECT FORM (WIP) -------- */
+
+.project-form-main {
+    width: min(760px, 90%);
+    margin: 0 auto;
+    padding: 3.5rem 0 5rem;
+}
+
+.project-form-heading {
+    margin-bottom: 2rem;
+}
+
+.project-form-heading h1 {
+    margin: 0 0 0.75rem;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.project-form-heading > p:last-child {
+    max-width: 650px;
+    margin: 0;
+    color: #6f6a78;
+    line-height: 1.7;
+}
+
+.project-form {
+    padding: 2rem;
+    border: 1px solid #d5d1de;
+    border-radius: 18px;
+    background-color: #ffffff;
+    box-shadow: 0 12px 30px rgba(45, 38, 63, 0.07);
+}
+
+.form-field {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-bottom: 1.35rem;
+}
+
+.form-field-row {
+    display: flex;
+    gap: 1.25rem;
+}
+
+.form-field label {
+    color: #34303b;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.form-field input,
+.form-field textarea,
+.form-field select {
+    width: 100%;
+    padding: 0.85rem 0.95rem;
+    border: 1px solid #cbc6d4;
+    border-radius: 10px;
+    background-color: #fbfaff;
+    color: #17151d;
+    font: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.form-field textarea {
+    resize: vertical;
+}
+
+.form-field input:focus,
+.form-field textarea:focus,
+.form-field select:focus {
+    border-color: #8e7cc3;
+    box-shadow: 0 0 0 4px rgba(142, 124, 195, 0.14);
+}
+
+.project-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.85rem;
+    margin-top: 0.75rem;
+}
+
+.form-cancel-button,
+.form-submit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.2rem;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.form-cancel-button {
+    border: 1px solid #cbc6d4;
+    color: #4b4652;
+}
+
+.form-submit-button {
+    border: 0;
+    background-color: #17151d;
+    color: #ffffff;
+}
+
+.form-submit-button:hover {
+    background-color: #332e3b;
+}
+
+.form-error {
+    margin-bottom: 1.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid #d79494;
+    border-radius: 10px;
+    background-color: #fff1f1;
+    color: #8b2828;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 600px) {
+    .project-form {
+        padding: 1.35rem;
+    }
+
+    .form-field-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .project-form-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+}
+

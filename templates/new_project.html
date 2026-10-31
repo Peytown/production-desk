@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>New Project | Production Desk</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='styles.css') }}"
+    >
+</head>
+
+<body class="dashboard-body">
+    <header class="dashboard-header">
+        <a
+            class="dashboard-logo"
+            href="{{ url_for('landing_page') }}"
+        >
+            Production Desk
+        </a>
+
+        <nav
+            class="dashboard-navigation"
+            aria-label="Application navigation"
+        >
+            <a
+                class="dashboard-nav-link"
+                href="{{ url_for('dashboard') }}"
+            >
+                Projects
+            </a>
+
+            <a
+                class="dashboard-nav-link dashboard-nav-active"
+                href="{{ url_for('create_project') }}"
+            >
+                New Project
+            </a>
+
+            <a class="dashboard-nav-link" href="#">
+                Profile
+            </a>
+        </nav>
+    </header>
+
+    <main class="project-form-main">
+        <div class="project-form-heading">
+            <p class="dashboard-eyebrow">
+                Project setup
+            </p>
+
+            <h1>Create a New Project</h1>
+
+            <p>
+                Add the basic information for your next video.
+                Research, script sections, and production tasks
+                will be added inside the project workspace.
+            </p>
+        </div>
+
+        <form
+            class="project-form"
+            method="POST"
+            action="{{ url_for('create_project') }}"
+        >
+            {% if error %}
+                <div class="form-error" role="alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <div class="form-field">
+                <label for="title">
+                    Project title
+                </label>
+
+                <input
+                    id="title"
+                    name="title"
+                    type="text"
+                    maxlength="150"
+                    value="{{ request.form.get('title', '') }}"
+                    placeholder="Example: Why We Remember Stories"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="objective">
+                    Project objective
+                </label>
+
+                <textarea
+                    id="objective"
+                    name="objective"
+                    rows="5"
+                    placeholder="What will this video explore or accomplish?"
+                    required
+                >{{ request.form.get('objective', '') }}</textarea>
+            </div>
+
+            <div class="form-field-row">
+                <div class="form-field">
+                    <label for="stage">
+                        Current stage
+                    </label>
+
+                    <select id="stage" name="stage">
+                        <option value="Planning">Planning</option>
+                        <option value="Research">Research</option>
+                        <option value="Writing">Writing</option>
+                        <option value="Production">Production</option>
+                        <option value="Editing">Editing</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="due_date">
+                        Target completion date
+                    </label>
+
+                    <input
+                        id="due_date"
+                        name="due_date"
+                        type="date"
+                        value="{{ request.form.get('due_date', '') }}"
+                    >
+                </div>
+            </div>
+
+            <div class="project-form-actions">
+                <a
+                    class="form-cancel-button"
+                    href="{{ url_for('dashboard') }}"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    class="form-submit-button"
+                    type="submit"
+                >
+                    Create Project
+                </button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

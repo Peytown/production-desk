@@ -48,8 +48,7 @@
                 Projects
             </a>
 
-            <!-- These will become real routes later... placeholders for now. -->
-            <a class="dashboard-nav-link" href="#">
+            <a class="dashboard-nav-link" href="{{ url_for('create_project') }}">
                 New Project
             </a>
 
@@ -60,7 +59,6 @@
     </header>
 
     <main class="dashboard-main">
-        <!-- Page heading and primary action. -->
         <div class="dashboard-title-row">
             <div>
                 <p class="dashboard-eyebrow">
@@ -70,13 +68,13 @@
                 <h1>Your Projects</h1>
             </div>
 
-            <a class="dashboard-create-button" href="#">
+            <a class="dashboard-create-button" href="{{ url_for('create_project') }}">
                 <span aria-hidden="true">+</span>
                 Create New Project
             </a>
         </div>
 
-        <!-- Active project section. -->
+        <!-- ACTIVE PROJECTS SECTION -->
         <section
             class="dashboard-section"
             aria-labelledby="active-projects-heading"
@@ -101,7 +99,13 @@
 
                             <span>
                                 Due:
-                                <strong>{{ project.due_date }}</strong>
+                                <strong>
+                                    {% if project.due_date %}
+                                        {{ project.due_date.strftime("%b %d") }}
+                                    {% else %}
+                                        No deadline
+                                    {% endif %}
+                                </strong>
                             </span>
                         </div>
 
@@ -150,7 +154,7 @@
             </div>
         </section>
 
-        <!-- Archived project section. -->
+        <!-- ARCHIVED PROJECTS SECTION -->
         <section
             class="dashboard-section"
             aria-labelledby="archived-projects-heading"
