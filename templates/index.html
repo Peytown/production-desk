@@ -3,24 +3,14 @@
 <head>
     <meta charset="UTF-8">
 
-    <!-- Make the layout adapt correctly to phones and tablets. (Phones/Tablets is a TBD) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Production Desk</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-        rel="stylesheet"
-    >
-
-    <!-- Load the main stylesheet from Flask's static folder. -->
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='styles.css') }}"
-    >
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 
 <body>
@@ -30,7 +20,6 @@
         <nav class="site-nav" aria-label="Main navigation">
             <a href="#preview">Features</a>
 
-            <!-- Login and account creation will become Flask routes later. -->
             <a href="#">Log in</a>
             <a class="button button-small" href="#">Create account</a>
         </nav>

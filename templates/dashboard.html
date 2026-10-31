@@ -3,52 +3,29 @@
 <head>
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Your Projects | Production Desk</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-        rel="stylesheet"
-    >
-
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='styles.css') }}"
-    >
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 
 <body class="dashboard-body">
     <header class="dashboard-header">
-        <a
-            class="dashboard-logo"
-            href="{{ url_for('landing_page') }}"
-        >
+        <a class="dashboard-logo" href="{{ url_for('landing_page') }}">
             Production Desk
         </a>
 
-        <nav
-            class="dashboard-navigation"
-            aria-label="Application navigation"
-        >
-            <a
-                class="dashboard-nav-link dashboard-nav-active"
-                href="{{ url_for('dashboard') }}"
-            >
+        <nav class="dashboard-navigation" aria-label="Application navigation">
+            <a class="dashboard-nav-link" href="{{ url_for('dashboard') }}">
                 Projects
             </a>
 
-            <a class="dashboard-nav-link" href="{{ url_for('create_project') }}">
+            <a class="dashboard-nav-link dashboard-nav-active" href="{{ url_for('create_project') }}">
                 New Project
             </a>
 
@@ -75,14 +52,8 @@
         </div>
 
         <!-- ACTIVE PROJECTS SECTION -->
-        <section
-            class="dashboard-section"
-            aria-labelledby="active-projects-heading"
-        >
-            <h2
-                class="dashboard-section-heading"
-                id="active-projects-heading"
-            >
+        <section class="dashboard-section" aria-labelledby="active-projects-heading">
+            <h2 class="dashboard-section-heading" id="active-projects-heading">
                 Active projects
             </h2>
 
@@ -113,18 +84,10 @@
                             The progress value and bar width come from
                             the temporary project information in app.py.
                         -->
-                        <div
-                            class="dashboard-progress-track"
-                            role="progressbar"
-                            aria-label="{{ project.title }} progress"
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                            aria-valuenow="{{ project.progress }}"
-                        >
-                            <div
-                                class="dashboard-progress-value"
-                                style="width: {{ project.progress }}%;"
-                            ></div>
+                        <div class="dashboard-progress-track" role="progressbar" aria-label="{{ project.title }} progress"
+                            aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ project.progress }}">
+                            <div class="dashboard-progress-value" style="width: {{ project.progress }}%;">
+                            </div>
                         </div>
 
                         <div class="dashboard-card-footer">
@@ -132,10 +95,7 @@
                                 {{ project.progress }}%
                             </span>
 
-                            <a
-                                class="dashboard-open-button"
-                                href="#"
-                            >
+                            <a class="dashboard-open-button" href="#">
                                 Open Project
                             </a>
                         </div>
@@ -155,14 +115,8 @@
         </section>
 
         <!-- ARCHIVED PROJECTS SECTION -->
-        <section
-            class="dashboard-section"
-            aria-labelledby="archived-projects-heading"
-        >
-            <h2
-                class="dashboard-section-heading"
-                id="archived-projects-heading"
-            >
+        <section class="dashboard-section" aria-labelledby="archived-projects-heading">
+            <h2 class="dashboard-section-heading" id="archived-projects-heading">
                 Archived projects
             </h2>
 
@@ -172,10 +126,7 @@
                         <article class="dashboard-project-card">
                             <h3>{{ project.title }}</h3>
 
-                            <a
-                                class="dashboard-open-button"
-                                href="#"
-                            >
+                            <a class="dashboard-open-button" href="#">
                                 Open Project
                             </a>
                         </article>

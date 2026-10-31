@@ -3,56 +3,28 @@
 <head>
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>New Project | Production Desk</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-        rel="stylesheet"
-    >
-
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='styles.css') }}"
-    >
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 
 <body class="dashboard-body">
     <header class="dashboard-header">
-        <a
-            class="dashboard-logo"
-            href="{{ url_for('landing_page') }}"
-        >
+        <a class="dashboard-logo" href="{{ url_for('landing_page') }}">
             Production Desk
         </a>
 
-        <nav
-            class="dashboard-navigation"
-            aria-label="Application navigation"
-        >
-            <a
-                class="dashboard-nav-link"
-                href="{{ url_for('dashboard') }}"
-            >
+        <nav class="dashboard-navigation" aria-label="Application navigation">
+            <a class="dashboard-nav-link" href="{{ url_for('dashboard') }}">
                 Projects
             </a>
 
-            <a
-                class="dashboard-nav-link dashboard-nav-active"
-                href="{{ url_for('create_project') }}"
-            >
+            <a class="dashboard-nav-link dashboard-nav-active" href="{{ url_for('create_project') }}">
                 New Project
             </a>
 
@@ -77,11 +49,7 @@
             </p>
         </div>
 
-        <form
-            class="project-form"
-            method="POST"
-            action="{{ url_for('create_project') }}"
-        >
+        <form class="project-form" method="POST" action="{{ url_for('create_project') }}">
             {% if error %}
                 <div class="form-error" role="alert">
                     {{ error }}
@@ -93,15 +61,8 @@
                     Project title
                 </label>
 
-                <input
-                    id="title"
-                    name="title"
-                    type="text"
-                    maxlength="150"
-                    value="{{ request.form.get('title', '') }}"
-                    placeholder="Example: Why We Remember Stories"
-                    required
-                >
+                <input id="title" name="title" type="text" maxlength="150" value="{{ request.form.get('title', '') }}"
+                    placeholder="Example: Why We Remember Stories" required>
             </div>
 
             <div class="form-field">
@@ -109,13 +70,9 @@
                     Project objective
                 </label>
 
-                <textarea
-                    id="objective"
-                    name="objective"
-                    rows="5"
-                    placeholder="What will this video explore or accomplish?"
-                    required
-                >{{ request.form.get('objective', '') }}</textarea>
+                <textarea id="objective" name="objective" rows="5"
+                    placeholder="What will this video explore or accomplish?" required>
+                    {{ request.form.get('objective', '') }}</textarea>
             </div>
 
             <div class="form-field-row">
@@ -138,27 +95,16 @@
                         Target completion date
                     </label>
 
-                    <input
-                        id="due_date"
-                        name="due_date"
-                        type="date"
-                        value="{{ request.form.get('due_date', '') }}"
-                    >
+                    <input id="due_date" name="due_date" type="date" value="{{ request.form.get('due_date', '') }}">
                 </div>
             </div>
 
             <div class="project-form-actions">
-                <a
-                    class="form-cancel-button"
-                    href="{{ url_for('dashboard') }}"
-                >
+                <a class="form-cancel-button" href="{{ url_for('dashboard') }}">
                     Cancel
                 </a>
 
-                <button
-                    class="form-submit-button"
-                    type="submit"
-                >
+                <button class="form-submit-button" type="submit">
                     Create Project
                 </button>
             </div>
