@@ -910,3 +910,231 @@ Really like the look of this, probably won't change. */
     }
 }
 
+/* -------- ACCOUNT PAGES -------- */
+
+.auth-body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: #f8f7fb;
+    color: #17151d;
+}
+
+.auth-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 76px;
+    padding: 0 5%;
+    border-bottom: 1px solid #dedbe7;
+    background-color: #ffffff;
+}
+
+.auth-header p {
+    margin: 0;
+    color: #625e6c;
+    font-size: 0.875rem;
+}
+
+.auth-header a:not(.dashboard-logo),
+.auth-switch a {
+    color: #7967aa;
+    font-weight: 700;
+}
+
+.auth-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 77px);
+    padding: 3rem 5%;
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: min(460px, 100%);
+    padding: 2.25rem;
+    border: 1px solid #d5d1de;
+    border-radius: 18px;
+    background-color: #ffffff;
+    box-shadow: 0 14px 35px rgba(45, 38, 63, 0.08);
+    box-sizing: border-box;
+}
+
+.auth-heading {
+    margin-bottom: 1.75rem;
+}
+
+.auth-heading h1 {
+    margin: 0 0 0.65rem;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 2.25rem;
+}
+
+.auth-heading > p:last-child {
+    margin: 0;
+    color: #6f6a78;
+    line-height: 1.6;
+}
+
+.auth-form .form-field:last-of-type {
+    margin-bottom: 1.5rem;
+}
+
+.auth-submit-button {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background-color: #17151d;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.auth-submit-button:hover {
+    background-color: #332e3b;
+    transform: translateY(-1px);
+}
+
+.auth-switch {
+    margin: 1.5rem 0 0;
+    color: #6f6a78;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+
+/* -------- PROFILE PAGE -------- */
+
+.profile-main {
+    width: min(760px, 90%);
+    margin: 0 auto;
+    padding: 3.5rem 0 5rem;
+}
+
+.profile-heading {
+    margin-bottom: 2rem;
+}
+
+.profile-heading h1 {
+    margin: 0 0 0.65rem;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.profile-heading > p:last-child {
+    margin: 0;
+    color: #6f6a78;
+}
+
+.profile-card {
+    padding: 2rem;
+    border: 1px solid #d5d1de;
+    border-radius: 18px;
+    background-color: #ffffff;
+    box-shadow: 0 12px 30px rgba(45, 38, 63, 0.07);
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin-bottom: 1.25rem;
+    border-radius: 50%;
+    background: linear-gradient(
+        135deg,
+        #8e7cc3,
+        #a8c7e8
+    );
+    color: #ffffff;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.profile-summary h2 {
+    margin: 0 0 0.25rem;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.5rem;
+}
+
+.profile-summary p {
+    margin: 0;
+    color: #6f6a78;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin: 2rem 0;
+}
+
+.profile-details > div {
+    padding: 1rem;
+    border-radius: 12px;
+    background-color: #f8f7fb;
+}
+
+.profile-details dt {
+    margin-bottom: 0.4rem;
+    color: #777280;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.profile-details dd {
+    margin: 0;
+    color: #27232e;
+    font-weight: 700;
+}
+
+.profile-logout-button {
+    min-height: 44px;
+    padding: 0 1.2rem;
+    border: 1px solid #c7c1cf;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #3c3743;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.profile-logout-button:hover {
+    border-color: #a092ad;
+    background-color: #f8f7fb;
+}
+
+@media (max-width: 600px) {
+    .auth-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding-top: 1.25rem;
+        padding-bottom: 1.25rem;
+    }
+
+    .auth-main {
+        align-items: flex-start;
+        min-height: auto;
+    }
+
+    .auth-card {
+        padding: 1.5rem;
+    }
+
+    .profile-details {
+        grid-template-columns: 1fr;
+    }
+}

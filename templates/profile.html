@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile | Production Desk</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body class="dashboard-body">
+    <header class="dashboard-header">
+        <a class="dashboard-logo" href="{{ url_for('landing_page') }}">
+            Production Desk
+        </a>
+
+        <nav class="dashboard-navigation" aria-label="Application navigation">
+            <a class="dashboard-nav-link" href="{{ url_for('dashboard') }}">
+                Projects
+            </a>
+
+            <a class="dashboard-nav-link" href="{{ url_for('create_project') }}">
+                New Project
+            </a>
+
+            <a class="dashboard-nav-link dashboard-nav-active" href="{{ url_for('profile') }}">
+                Profile
+            </a>
+        </nav>
+    </header>
+
+    <main class="profile-main">
+        <div class="profile-heading">
+            <p class="dashboard-eyebrow">
+                Account
+            </p>
+
+            <h1>Your Profile</h1>
+
+            <p>
+                View your Production Desk account information.
+            </p>
+        </div>
+
+        <section class="profile-card">
+            <div class="profile-avatar" aria-hidden="true">
+                {{ current_user.name[0] | upper }}
+            </div>
+
+            <div class="profile-summary">
+                <h2>{{ current_user.name }}</h2>
+                <p>{{ current_user.email }}</p>
+            </div>
+
+            <dl class="profile-details">
+                <div>
+                    <dt>Projects</dt>
+
+                    <dd>
+                        {{ current_user.projects | length }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Member since</dt>
+
+                    <dd>
+                        {{ current_user.created_at.strftime(
+                            "%B %d, %Y"
+                        ) }}
+                    </dd>
+                </div>
+            </dl>
+
+            <form method="POST" action="{{ url_for('logout') }}">
+                <button class="profile-logout-button" type="submit">
+                    Log Out
+                </button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

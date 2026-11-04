@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | Production Desk</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body class="auth-body">
+    <header class="auth-header">
+        <a class="dashboard-logo" href="{{ url_for('landing_page') }}">
+            Production Desk
+        </a>
+
+        <p>
+            Already have an account?
+
+            <a href="{{ url_for('login') }}">
+                Log in
+            </a>
+        </p>
+    </header>
+
+    <main class="auth-main">
+        <section class="auth-card">
+            <div class="auth-heading">
+                <p class="dashboard-eyebrow">
+                    Create your workspace
+                </p>
+
+                <h1>Create an Account</h1>
+
+                <p>
+                    Organize your research, scripts, and production
+                    tasks inside one connected workspace.
+                </p>
+            </div>
+
+            <form
+                class="auth-form" method="POST" action="{{ url_for('register') }}">
+                {% if error %}
+                    <div class="form-error" role="alert">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <div class="form-field">
+                    <label for="name">
+                        Name
+                    </label>
+
+                    <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        maxlength="100"
+                        autocomplete="name"
+                        value="{{ request.form.get('name', '') }}"
+                        placeholder="Your name"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="email">
+                        Email address
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        maxlength="150"
+                        autocomplete="email"
+                        value="{{ request.form.get('email', '') }}"
+                        placeholder="name@example.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="At least 8 characters"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="password_confirmation">
+                        Confirm password
+                    </label>
+
+                    <input
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        type="password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Enter the password again"
+                        required
+                    >
+                </div>
+
+                <button class="auth-submit-button" type="submit">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+
+                <a href="{{ url_for('login') }}">
+                    Log in
+                </a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

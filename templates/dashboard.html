@@ -21,17 +21,11 @@
         </a>
 
         <nav class="dashboard-navigation" aria-label="Application navigation">
-            <a class="dashboard-nav-link" href="{{ url_for('dashboard') }}">
-                Projects
-            </a>
+            <a class="dashboard-nav-link" href="{{ url_for('dashboard') }}">Projects</a>
 
-            <a class="dashboard-nav-link dashboard-nav-active" href="{{ url_for('create_project') }}">
-                New Project
-            </a>
+            <a class="dashboard-nav-link dashboard-nav-active" href="{{ url_for('create_project') }}">New Project</a>
 
-            <a class="dashboard-nav-link" href="#">
-                Profile
-            </a>
+            <a class="dashboard-nav-link" href="{{ url_for('profile') }}">Profile</a>
         </nav>
     </header>
 

@@ -1,17 +1,54 @@
-# I need datetime so I can convert the date submitted by the 
-# HTML form into a date that Python and SQLite understand.
+# I need os so I can eventually load private settings from the
+# computer instead of writing them directly into the code.
+import os
+
+# I need datetime so I can convert dates submitted by HTML forms
+# into dates that Python and SQLite understand.
 from datetime import datetime
 
 # These Flask tools let me create the application, display templates,
 # read submitted forms, and move users between pages.
-from flask import (Flask,redirect,render_template,request,url_for,)
+from flask import (
+    Flask,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
+
+# These tools manage the current user's login session.
+# UserMixin also gives my User model the features Flask-Login expects.
+from flask_login import (
+    LoginManager,
+    UserMixin,
+    current_user,
+    login_required,
+    login_user,
+    logout_user,
+)
 
 # This adds SQLAlchemy's database functionality to Flask.
 from flask_sqlalchemy import SQLAlchemy
 
+# These functions let me secure passwords without ever saving
+# the actual readable password inside the database.
+from werkzeug.security import (
+    check_password_hash,
+    generate_password_hash,
+)
+
 
 # This creates the main Flask application.
 app = Flask(__name__)
+
+
+# Flask needs a secret key to protect login-session cookies.
+# This fallback is fine while developing locally, but I should
+# replace it with an environment variable before deployment.
+app.config["SECRET_KEY"] = os.environ.get(
+    "SECRET_KEY",
+    "production-desk-development-key",
+)
 
 
 # I want to use a local SQLite database named production_desk.db.
@@ -30,16 +67,82 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
 
+# This connects Flask-Login to the application.
+login_manager = LoginManager(app)
+
+# If someone tries to visit a protected page without being logged in,
+# Flask-Login should send them to the login page.
+login_manager.login_view = "login"
+
+# This labels Flask-Login's automatic messages as information.
+login_manager.login_message_category = "info"
+
+
+class User(UserMixin, db.Model):
+    """
+    This class describes what one Production Desk account looks like.
+
+    Every User object becomes one row in the user table.
+    UserMixin adds the account features Flask-Login needs.
+    """
+
+    # Every user needs a unique identification number so Flask-Login
+    # and the database know exactly which account is active.
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    # This is the name displayed on the user's profile.
+    # An account needs a name, so it cannot be null.
+    name = db.Column(
+        db.String(100),
+        nullable=False,
+    )
+
+    # This email will be used to log in. It has to be unique so
+    # multiple people cannot register with the same email.
+    email = db.Column(
+        db.String(150),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
+
+    # I am not saving the user's actual password here.
+    # This only stores the protected version created by hashing it.
+    password_hash = db.Column(
+        db.String(255),
+        nullable=False,
+    )
+
+    # This automatically records when the account was created.
+    created_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.now,
+    )
+
+    # One user can have multiple projects.
+    # If an account is deleted later, its projects will also be deleted.
+    projects = db.relationship(
+        "Project",
+        backref="owner",
+        lazy=True,
+        cascade="all, delete-orphan",
+    )
+
+
 class Project(db.Model):
     """
     This class describes what one Production Desk project looks like.
 
-    Every Project object I create will become one row in the
-    project table inside the SQLite database.
+    Every Project object becomes one row in the project table.
+    Every project now also belongs to one User account.
     """
 
-    # Every project needs its own unique identification number or it'll
-    # get very messy.
+    # Every project needs its own unique identification number or
+    # everything would get very messy.
     id = db.Column(
         db.Integer,
         primary_key=True,
@@ -52,8 +155,8 @@ class Project(db.Model):
         nullable=False,
     )
 
-    # This stores the project's main purpose or objective. Once again,
-    # the project needs a objective, or it's null.
+    # This stores the project's main purpose or objective.
+    # The project needs an objective, so it cannot be null.
     objective = db.Column(
         db.Text,
         nullable=False,
@@ -98,9 +201,35 @@ class Project(db.Model):
         default=datetime.now,
     )
 
+    # This stores the ID of the user who owns this project.
+    # A project cannot exist without being connected to an account.
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+    )
 
-# I need to make sure the database contains tables for all of
-# the models I defined above. Existing tables will not be deleted.
+
+# Flask-Login saves the current user's ID inside the session.
+# This function uses that ID to find the full User object again.
+@login_manager.user_loader
+def load_user(user_id):
+    try:
+        # Flask-Login gives me the ID as text, but the database
+        # stores it as an integer, so I need to convert it.
+        numeric_user_id = int(user_id)
+
+    except (TypeError, ValueError):
+        # If the ID cannot be converted, there is no valid user
+        # for Flask-Login to load.
+        return None
+
+    # This returns the account matching the saved user ID.
+    return db.session.get(User, numeric_user_id)
+
+
+# I need to make sure the new database contains tables for both
+# User and Project. The old database was deleted before this step.
 with app.app_context():
     db.create_all()
 
@@ -112,39 +241,205 @@ def landing_page():
     return render_template("index.html")
 
 
-# When someone visits the dashboard, I need to retrieve their
-# active and archived projects from the database. Will come back to
-# when getting profiles set up.
+# This route has two jobs:
+# GET displays the registration page.
+# POST processes the registration form.
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    # Someone who is already logged in does not need to
+    # create another account right now.
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard"))
+
+    # I am starting without an error. If validation fails,
+    # I will store the explanation here.
+    error = None
+
+    if request.method == "POST":
+        # I am collecting the registration information using
+        # the name values from the HTML form.
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        password_confirmation = request.form.get(
+            "password_confirmation",
+            "",
+        )
+
+        # The account cannot be created if any field is empty.
+        if (
+            not name
+            or not email
+            or not password
+            or not password_confirmation
+        ):
+            error = "Please complete every field."
+
+        # This is a basic email check for the current version.
+        elif "@" not in email or "." not in email:
+            error = "Please enter a valid email address."
+
+        # I want passwords to contain at least eight characters
+        # instead of allowing extremely short passwords.
+        elif len(password) < 8:
+            error = (
+                "Your password must contain at least 8 characters."
+            )
+
+        # The confirmation needs to match the original password.
+        elif password != password_confirmation:
+            error = "The passwords do not match."
+
+        else:
+            # I need to check if this email already belongs
+            # to an existing account.
+            existing_statement = db.select(User).where(
+                User.email == email
+            )
+
+            existing_user = db.session.execute(
+                existing_statement
+            ).scalar_one_or_none()
+
+            if existing_user is not None:
+                error = (
+                    "An account with that email already exists."
+                )
+
+        # I should only create the account if validation
+        # did not produce an error.
+        if error is None:
+            # generate_password_hash changes the readable password
+            # into a protected value before I save anything.
+            new_user = User(
+                name=name,
+                email=email,
+                password_hash=generate_password_hash(password),
+            )
+
+            # I am adding the account to the current session
+            # and then saving it permanently.
+            db.session.add(new_user)
+            db.session.commit()
+
+            # After registration, I want to log the person in
+            # immediately instead of making them enter everything again.
+            login_user(new_user)
+
+            return redirect(url_for("dashboard"))
+
+    # A GET request displays the registration form.
+    # A failed POST request displays it again with an error.
+    return render_template(
+        "register.html",
+        error=error,
+    )
+
+
+# This route also has two jobs:
+# GET displays the login page.
+# POST checks the submitted login information.
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    # If someone is already logged in, I can send them
+    # directly to their dashboard.
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard"))
+
+    error = None
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        # I need to search for the account connected to this email.
+        user_statement = db.select(User).where(
+            User.email == email
+        )
+
+        user = db.session.execute(
+            user_statement
+        ).scalar_one_or_none()
+
+        # If the account does not exist or the password does not
+        # match its saved hash, the login should fail.
+        if (
+            user is None
+            or not check_password_hash(
+                user.password_hash,
+                password,
+            )
+        ):
+            # I am keeping the message general so the page does not
+            # reveal whether a specific email address is registered.
+            error = "The email or password is incorrect."
+
+        else:
+            # This saves the user's ID in the login session.
+            login_user(user)
+
+            return redirect(url_for("dashboard"))
+
+    return render_template(
+        "login.html",
+        error=error,
+    )
+
+
+# Logging out removes the current user's ID from the session.
+# I am using POST so a normal link cannot log someone out by accident.
+@app.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("landing_page"))
+
+
+# A user must be logged in before they can view their profile.
+@app.route("/profile")
+@login_required
+def profile():
+    return render_template("profile.html")
+
+
+# A user must be logged in before they can view the dashboard.
 @app.route("/dashboard")
+@login_required
 def dashboard():
-    # First, I'm building a request for projects that have not
-    # been archived. The newest projects should appear first.
+    # I am building a request for active projects that belong
+    # specifically to the currently logged-in user.
     active_statement = (
         db.select(Project)
-        .where(Project.archived.is_(False))
+        .where(
+            Project.user_id == current_user.id,
+            Project.archived.is_(False),
+        )
         .order_by(Project.created_at.desc())
     )
 
-    # This is a separate request for archived projects.
+    # This is a separate request for this user's archived projects.
     archived_statement = (
         db.select(Project)
-        .where(Project.archived.is_(True))
+        .where(
+            Project.user_id == current_user.id,
+            Project.archived.is_(True),
+        )
         .order_by(Project.created_at.desc())
     )
 
-    # Now I am actually running the active-project request and
-    # collecting all of the matching Project objects.
+    # Now I am running the active-project request and collecting
+    # all of the matching Project objects.
     active_projects = db.session.execute(
         active_statement
     ).scalars().all()
 
-    # I'm doing the same thing for the archived projects.
+    # I am doing the same thing for archived projects.
     archived_projects = db.session.execute(
         archived_statement
     ).scalars().all()
 
     # I am giving both project lists to dashboard.html so Jinja
-    # can use them to generate the project cards.
+    # can generate only this user's project cards.
     return render_template(
         "dashboard.html",
         active_projects=active_projects,
@@ -152,81 +447,78 @@ def dashboard():
     )
 
 
-# This route has two jobs:
-# GET displays the New Project page, while POST processes its form.
+# GET displays the New Project page.
+# POST processes the New Project form.
 @app.route("/projects/new", methods=["GET", "POST"])
+@login_required
 def create_project():
-    # I am starting without an error. If something goes wrong
-    # during validation, I will store an error message here.
     error = None
 
-    # I only need to process form information after the user
-    # submits the form with a POST request.
     if request.method == "POST":
-        # I am collecting each form value by using its HTML name.
-        # (strip() removes unnecessary spaces around typed text)
+        # I am collecting each form value using its HTML name.
+        # strip() removes unnecessary spaces around typed text.
         title = request.form.get("title", "").strip()
         objective = request.form.get("objective", "").strip()
         stage = request.form.get("stage", "Planning")
         due_date_text = request.form.get("due_date", "")
 
-        # These are the only production stages the application should accept.
-        valid_stages = {"Planning","Research","Writing","Production","Editing",}
+        # These are the only stages the application should accept.
+        valid_stages = {
+            "Planning",
+            "Research",
+            "Writing",
+            "Production",
+            "Editing",
+        }
 
-        # Someone could alter the form through their browser, so
-        # I am checking that the submitted stage is actually valid.
+        # Someone could alter the HTML, so I still need to check
+        # that the submitted stage is valid.
         if stage not in valid_stages:
             stage = "Planning"
 
-        # The browser already marks these fields as required, but
-        # I still need to validate them on the server.
+        # The browser marks these as required, but the server
+        # still needs to validate the information itself.
         if not title or not objective:
             error = (
                 "Please enter a project title and objective."
             )
+
         else:
-            # The project does not have a date yet. If the user
-            # submitted one, I will convert it below.
+            # The project starts without a deadline unless the
+            # user submitted a date.
             due_date = None
 
             if due_date_text:
                 try:
-                    # HTML sends the date as text in YYYY-MM-DD format.
-                    # I need to convert it into a Python date object.
+                    # HTML sends the date as YYYY-MM-DD text.
+                    # I need to turn it into a Python date.
                     due_date = datetime.strptime(
                         due_date_text,
                         "%Y-%m-%d",
                     ).date()
+
                 except ValueError:
-                    # If Python cannot interpret the submitted date for whatever reason,
-                    # I will display this message instead of saving.
                     error = "Please enter a valid due date."
 
-            # I should only create and save the project if none
-            # of the validation steps produced an error.
+            # I should only create the project if no error occurred.
             if error is None:
-                # This creates a new Project object using the
-                # information submitted through the form.
-                # If everything goes right, this is the result:
                 new_project = Project(
                     title=title,
                     objective=objective,
                     stage=stage,
                     due_date=due_date,
                     progress=0,
+
+                    # This is what connects the project to
+                    # the currently logged-in account.
+                    user_id=current_user.id,
                 )
 
-                # Adding puts the new project into the current
-                # database session. Committing saves it permanently.
                 db.session.add(new_project)
                 db.session.commit()
 
-                # After saving, the user will return to the dashboard,
-                # where the new project will now appear.
                 return redirect(url_for("dashboard"))
 
-    # If this is a normal GET request, I display the form.
-    # If validation failed, I send the error back with the page.
     return render_template(
         "new_project.html",
         error=error,
@@ -234,6 +526,6 @@ def create_project():
 
 
 # I only want Flask's development server to start when I run
-# this file directly, not when it is imported by another file.
+# this file directly, not when another file imports it.
 if __name__ == "__main__":
     app.run(debug=True)
