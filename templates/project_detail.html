@@ -21,7 +21,7 @@
         </a>
 
         <nav class="dashboard-navigation" aria-label="Application navigation">
-            <a class="dashboard-nav-link" href="{{ url_for('dashboard') }}">Projects</a>
+            <a class="dashboard-nav-link dashboard-nav-active" href="{{ url_for('dashboard') }}">Projects</a>
 
             <a class="dashboard-nav-link" href="{{ url_for('create_project') }}">New Project</a>
 
@@ -29,37 +29,147 @@
         </nav>
     </header>
 
-    <main class="dashboard-main">
-        <p class="dashboard-eyebrow">Project workspace</p>
-
-        <h1>{{ project.title }}</h1>
-
-        <p>{{ project.objective }}</p>
-
-        <p>
-            Stage:
-            <strong>{{ project.stage }}</strong>
-        </p>
-
-        <p>
-            Progress:
-            <strong>{{ project.progress }}%</strong>
-        </p>
-
-        <p>
-            Deadline:
-            <strong>
-                {% if project.due_date %}
-                    {{ project.due_date.strftime("%B %d, %Y") }}
-                {% else %}
-                    No deadline
-                {% endif %}
-            </strong>
-        </p>
-
-        <a class="dashboard-open-button" href="{{ url_for('dashboard') }}">
+    <main class="project-workspace">
+        <a class="project-back-link" href="{{ url_for('dashboard') }}">
+            <span aria-hidden="true">←</span>
             Back to Projects
         </a>
+
+        <section class="project-heading-section">
+            <div class="project-heading-content">
+                <p class="dashboard-eyebrow">Project workspace</p>
+
+                <h1>{{ project.title }}</h1>
+
+                <p class="project-objective">
+                    {{ project.objective }}
+                </p>
+            </div>
+
+            <span class="project-stage-badge">
+                {{ project.stage }}
+            </span>
+        </section>
+
+        <section class="project-overview-card" aria-labelledby="project-overview-heading">
+            <div class="project-overview-heading">
+                <div>
+                    <p class="project-card-label">Project overview</p>
+                    <h2 id="project-overview-heading">Current progress</h2>
+                </div>
+
+                <span class="project-progress-percentage">
+                    {{ project.progress }}%
+                </span>
+            </div>
+
+            <div class="project-progress-track" role="progressbar" aria-label="{{ project.title }} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ project.progress }}">
+                <div class="project-progress-value" style="width: {{ project.progress }}%;"></div>
+            </div>
+
+            <div class="project-overview-details">
+                <div class="project-overview-detail">
+                    <span>Current stage</span>
+                    <strong>{{ project.stage }}</strong>
+                </div>
+
+                <div class="project-overview-detail">
+                    <span>Target date</span>
+
+                    <strong>
+                        {% if project.due_date %}
+                            {{ project.due_date.strftime("%B %d, %Y") }}
+                        {% else %}
+                            No deadline
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="project-overview-detail">
+                    <span>Project status</span>
+
+                    <strong>
+                        {% if project.archived %}
+                            Archived
+                        {% else %}
+                            Active
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="project-tools-section" aria-labelledby="project-tools-heading">
+            <div class="project-section-heading">
+                <div>
+                    <p class="project-card-label">Workspace</p>
+                    <h2 id="project-tools-heading">Build your project</h2>
+                </div>
+
+                <p>
+                    Keep each part of the video connected in one place.
+                </p>
+            </div>
+
+            <div class="project-tool-grid">
+                <article class="project-tool-card">
+                    <div class="project-tool-icon project-research-icon" aria-hidden="true">
+                        R
+                    </div>
+
+                    <div>
+                        <h3>Research</h3>
+
+                        <p>
+                            Save research notes and keep source links
+                            connected to the project.
+                        </p>
+                    </div>
+
+                    <span class="project-coming-soon">
+                        Coming next
+                    </span>
+                </article>
+
+                <article class="project-tool-card">
+                    <div class="project-tool-icon project-script-icon" aria-hidden="true">
+                        S
+                    </div>
+
+                    <div>
+                        <h3>Script</h3>
+
+                        <p>
+                            Divide the script into manageable sections
+                            and track writing progress.
+                        </p>
+                    </div>
+
+                    <span class="project-coming-soon">
+                        Coming next
+                    </span>
+                </article>
+
+                <article class="project-tool-card">
+                    <div class="project-tool-icon project-tasks-icon" aria-hidden="true">
+                        T
+                    </div>
+
+                    <div>
+                        <h3>Production Tasks</h3>
+
+                        <p>
+                            Organize recording, editing, review, and
+                            publication tasks.
+                        </p>
+                    </div>
+
+                    <span class="project-coming-soon">
+                        Coming next
+                    </span>
+                </article>
+            </div>
+        </section>
     </main>
 </body>
 </html>
