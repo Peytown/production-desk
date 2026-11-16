@@ -1403,3 +1403,205 @@ Really like the look of this, probably won't change. */
         gap: 12px;
     }
 }
+
+/* -------- RESEARCH WORKSPACE -------- */
+
+.project-tool-link {
+    margin-top: auto;
+    padding-top: 24px;
+    color: #745ca8;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.project-tool-link:hover {
+    color: #4f3b7a;
+}
+
+.research-workspace {
+    margin-top: 64px;
+    scroll-margin-top: 30px;
+}
+
+.research-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.85fr) minmax(380px, 1.4fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.research-form {
+    padding: 28px;
+    border: 1px solid #d9d4e1;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(39, 31, 55, 0.04);
+}
+
+.research-form h3 {
+    margin: 0 0 24px;
+    color: #18151f;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.25rem;
+}
+
+.research-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.research-form-group label {
+    color: #29242f;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.research-form-group label span {
+    color: #8a8490;
+    font-weight: 400;
+}
+
+.research-form-group input,
+.research-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cec8d8;
+    border-radius: 11px;
+    background: #fbfafe;
+    color: #211d29;
+    font: inherit;
+    line-height: 1.5;
+}
+
+.research-form-group input {
+    height: 48px;
+    padding: 0 14px;
+}
+
+.research-form-group textarea {
+    min-height: 150px;
+    padding: 13px 14px;
+    resize: vertical;
+}
+
+.research-form-group input:focus,
+.research-form-group textarea:focus {
+    border-color: #8f79c5;
+    outline: 3px solid rgba(143, 121, 197, 0.15);
+}
+
+.research-submit-button {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 11px;
+    background: #18151f;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.research-submit-button:hover {
+    background: #302a39;
+    transform: translateY(-1px);
+}
+
+.research-note-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.research-note-card,
+.research-empty-state {
+    padding: 24px;
+    border: 1px solid #d9d4e1;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.research-note-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.research-note-heading h3,
+.research-empty-state h3 {
+    margin: 0;
+    color: #18151f;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.05rem;
+}
+
+.research-note-heading time {
+    flex-shrink: 0;
+    color: #8a8490;
+    font-size: 0.75rem;
+}
+
+.research-note-card > p,
+.research-empty-state p {
+    margin: 14px 0 0;
+    color: #686270;
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+
+.research-note-card > a {
+    display: inline-flex;
+    gap: 6px;
+    margin-top: 18px;
+    color: #745ca8;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.research-note-card > a:hover {
+    text-decoration: underline;
+}
+
+.research-message {
+    margin-bottom: 20px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+.research-message-success {
+    border: 1px solid #b9dbc7;
+    background: #edf8f1;
+    color: #356449;
+}
+
+.research-message-error {
+    border: 1px solid #e3bfc5;
+    background: #fceff1;
+    color: #87414c;
+}
+
+@media (max-width: 850px) {
+    .research-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .research-form,
+    .research-note-card,
+    .research-empty-state {
+        padding: 20px;
+    }
+
+    .research-note-heading {
+        flex-direction: column;
+        gap: 8px;
+    }
+}

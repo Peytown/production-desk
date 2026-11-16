@@ -111,20 +111,109 @@
                 </p>
             </div>
 
+            <section class="research-workspace" id="research-workspace" aria-labelledby="research-heading">
+                <div class="project-section-heading">
+                    <div>
+                        <p class="project-card-label">Research workspace</p>
+                        <h2 id="research-heading">Notes and sources</h2>
+                    </div>
+
+                    <p>
+                        Save important information and keep its original source
+                        connected to the project.
+                    </p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="research-message research-message-{{ category }}" role="status">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endwith %}
+
+                <div class="research-layout">
+                    <form class="research-form" action="{{ url_for('add_research_note', project_id=project.id) }}" method="POST">
+                        <h3>Add Research Note</h3>
+
+                        <div class="research-form-group">
+                            <label for="research-title">Note title</label>
+                            <input id="research-title" name="title" type="text" maxlength="150" placeholder="Example: Memory and emotional storytelling" required>
+                        </div>
+
+                        <div class="research-form-group">
+                            <label for="research-content">Research information</label>
+                            <textarea id="research-content" name="content" rows="7" placeholder="Write the useful information you found..." required></textarea>
+                        </div>
+
+                        <div class="research-form-group">
+                            <label for="research-source">Source link <span>Optional</span></label>
+                            <input id="research-source" name="source_url" type="url" maxlength="500" placeholder="https://example.com/article">
+                        </div>
+
+                        <button class="research-submit-button" type="submit">
+                            Save Research Note
+                        </button>
+                    </form>
+
+                    <div class="research-note-list">
+                        {% for note in research_notes %}
+                            <article class="research-note-card">
+                                <div class="research-note-heading">
+                                    <h3>{{ note.title }}</h3>
+
+                                    <time datetime="{{ note.created_at.strftime('%Y-%m-%d') }}">
+                                        {{ note.created_at.strftime("%b %d, %Y") }}
+                                    </time>
+                                </div>
+
+                                <p>{{ note.content }}</p>
+
+                                {% if note.source_url %}
+                                    <a href="{{ note.source_url }}" target="_blank" rel="noopener noreferrer">
+                                        View original source
+                                        <span aria-hidden="true">↗</span>
+                                    </a>
+                                {% endif %}
+                            </article>
+                        {% else %}
+                            <div class="research-empty-state">
+                                <h3>No research notes yet</h3>
+
+                                <p>
+                                    Add your first note using the form to begin
+                                    building the research for this video.
+                                </p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
             <div class="project-tool-grid">
                 <article class="project-tool-card">
-                    <div class="project-tool-icon project-research-icon" aria-hidden="true">
-                        R
-                    </div>
+                    <article class="project-tool-card">
+                        <div class="project-tool-icon project-research-icon" aria-hidden="true">
+                            R
+                        </div>
 
-                    <div>
-                        <h3>Research</h3>
+                        <div>
+                            <h3>Research</h3>
 
-                        <p>
-                            Save research notes and keep source links
-                            connected to the project.
-                        </p>
-                    </div>
+                            <p>
+                                {{ research_notes|length }}
+                                {% if research_notes|length == 1 %}
+                                    note saved
+                                {% else %}
+                                    notes saved
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <a class="project-tool-link" href="#research-workspace">
+                            Open Research
+                        </a>
+                    </article>
 
                     <span class="project-coming-soon">
                         Coming next

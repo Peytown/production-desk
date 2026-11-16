@@ -11,6 +11,7 @@ from datetime import datetime
 from flask import (
     Flask,
     abort,
+    flash,
     redirect,
     render_template,
     request,
@@ -210,6 +211,16 @@ class Project(db.Model):
         nullable=False,
     )
 
+    # One project can contain multiple research notes.
+    # If the project is deleted later, its research notes should
+    # also be removed instead of being left behind.
+    research_notes = db.relationship(
+        "ResearchNote",
+        backref="project",
+        lazy=True,
+        cascade="all, delete-orphan",
+    )
+
 
 # Flask-Login saves the current user's ID inside the session.
 # This function uses that ID to find the full User object again.
@@ -229,10 +240,77 @@ def load_user(user_id):
     return db.session.get(User, numeric_user_id)
 
 
+class ResearchNote(db.Model):
+    """
+    This class describes one research note saved inside a project.
+
+    Each note can contain a title, written information, and an
+    optional link to the original source.
+    """
+
+    # Every research note needs its own unique ID.
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    # This gives the note a short recognizable heading.
+    title = db.Column(
+        db.String(150),
+        nullable=False,
+    )
+
+    # This stores the actual research information.
+    content = db.Column(
+        db.Text,
+        nullable=False,
+    )
+
+    # A source link is useful but not every note will need one,
+    # so this field is allowed to be empty.
+    source_url = db.Column(
+        db.String(500),
+        nullable=True,
+    )
+
+    # This records when the note was originally saved.
+    created_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.now,
+    )
+
+    # This connects the note to the project it belongs to.
+    project_id = db.Column(
+        db.Integer,
+        db.ForeignKey("project.id"),
+        nullable=False,
+    )
+
 # I need to make sure the new database contains tables for both
 # User and Project. The old database was deleted before this step.
 with app.app_context():
     db.create_all()
+
+# Several pages need to retrieve one of the current user's projects.
+# Keeping that check here prevents me from repeating the same query
+# every time I add another project feature.
+def get_current_user_project(project_id):
+    project_statement = db.select(Project).where(
+        Project.id == project_id,
+        Project.user_id == current_user.id,
+    )
+
+    project = db.session.execute(
+        project_statement
+    ).scalar_one_or_none()
+
+    # A missing project and another user's project should both
+    # appear unavailable to the person making the request.
+    if project is None:
+        abort(404)
+
+    return project
 
 
 # When someone visits the root URL, I want to display
@@ -452,9 +530,65 @@ def dashboard():
 @app.route("/projects/<int:project_id>")
 @login_required
 def project_detail(project_id):
-    project_statement = db.select(Project).where(
-        Project.id == project_id,
-        Project.user_id == current_user.id,
+    project = get_current_user_project(project_id)
+
+    # I want the newest research notes to appear first.
+    research_statement = (
+        db.select(ResearchNote)
+        .where(ResearchNote.project_id == project.id)
+        .order_by(ResearchNote.created_at.desc())
+    )
+
+    research_notes = db.session.execute(
+        research_statement
+    ).scalars().all()
+
+    return render_template(
+        "project_detail.html",
+        project=project,
+        research_notes=research_notes,
+    )
+
+# This route processes the form for adding research to a project.
+# It only accepts POST because it changes information in the database.
+@app.route("/projects/<int:project_id>/research", methods=["POST"])
+@login_required
+def add_research_note(project_id):
+    project = get_current_user_project(project_id)
+
+    # These names need to match the name attributes in the HTML form.
+    title = request.form.get("title", "").strip()
+    content = request.form.get("content", "").strip()
+    source_url = request.form.get("source_url", "").strip()
+
+    # The title and content are required even if someone bypasses
+    # the browser's built-in form validation.
+    if not title or not content:
+        flash(
+            "Please enter a title and information for the note.",
+            "error",
+        )
+
+    else:
+        new_note = ResearchNote(
+            title=title,
+            content=content,
+            source_url=source_url or None,
+            project_id=project.id,
+        )
+
+        db.session.add(new_note)
+        db.session.commit()
+
+        flash("Research note saved.", "success")
+
+    # The section ID returns the user directly to the research
+    # workspace instead of sending them to the top of the page.
+    return redirect(
+        url_for(
+            "project_detail",
+            project_id=project.id,
+        ) + "#research-workspace"
     )
 
     project = db.session.execute(
@@ -555,3 +689,4 @@ def create_project():
 # this file directly, not when another file imports it.
 if __name__ == "__main__":
     app.run(debug=True)
+
