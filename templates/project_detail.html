@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ project.title }} | Production Desk</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body class="dashboard-body">
+    <header class="dashboard-header">
+        <a class="dashboard-logo" href="{{ url_for('landing_page') }}">
+            Production Desk
+        </a>
+
+        <nav class="dashboard-navigation" aria-label="Application navigation">
+            <a class="dashboard-nav-link" href="{{ url_for('dashboard') }}">Projects</a>
+
+            <a class="dashboard-nav-link" href="{{ url_for('create_project') }}">New Project</a>
+
+            <a class="dashboard-nav-link" href="{{ url_for('profile') }}">Profile</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-main">
+        <p class="dashboard-eyebrow">Project workspace</p>
+
+        <h1>{{ project.title }}</h1>
+
+        <p>{{ project.objective }}</p>
+
+        <p>
+            Stage:
+            <strong>{{ project.stage }}</strong>
+        </p>
+
+        <p>
+            Progress:
+            <strong>{{ project.progress }}%</strong>
+        </p>
+
+        <p>
+            Deadline:
+            <strong>
+                {% if project.due_date %}
+                    {{ project.due_date.strftime("%B %d, %Y") }}
+                {% else %}
+                    No deadline
+                {% endif %}
+            </strong>
+        </p>
+
+        <a class="dashboard-open-button" href="{{ url_for('dashboard') }}">
+            Back to Projects
+        </a>
+    </main>
+</body>
+</html>

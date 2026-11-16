@@ -10,6 +10,7 @@ from datetime import datetime
 # read submitted forms, and move users between pages.
 from flask import (
     Flask,
+    abort,
     redirect,
     render_template,
     request,
@@ -446,6 +447,31 @@ def dashboard():
         archived_projects=archived_projects,
     )
 
+# This page displays one individual project.
+# The project ID in the URL tells me which project to retrieve.
+@app.route("/projects/<int:project_id>")
+@login_required
+def project_detail(project_id):
+    project_statement = db.select(Project).where(
+        Project.id == project_id,
+        Project.user_id == current_user.id,
+    )
+
+    project = db.session.execute(
+        project_statement
+    ).scalar_one_or_none()
+
+    # If there is no matching project, I want Flask to display
+    # a standard Not Found response instead of exposing anything.
+    if project is None:
+        abort(404)
+
+    # I am giving the project to the template so the page can
+    # display its title, objective, stage, deadline, and progress.
+    return render_template(
+        "project_detail.html",
+        project=project,
+    )
 
 # GET displays the New Project page.
 # POST processes the New Project form.

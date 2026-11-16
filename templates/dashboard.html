@@ -21,10 +21,8 @@
         </a>
 
         <nav class="dashboard-navigation" aria-label="Application navigation">
-            <a class="dashboard-nav-link" href="{{ url_for('dashboard') }}">Projects</a>
-
-            <a class="dashboard-nav-link dashboard-nav-active" href="{{ url_for('create_project') }}">New Project</a>
-
+            <a class="dashboard-nav-link dashboard-nav-active" href="{{ url_for('dashboard') }}">Projects</a>
+            <a class="dashboard-nav-link" href="{{ url_for('create_project') }}">New Project</a>
             <a class="dashboard-nav-link" href="{{ url_for('profile') }}">Profile</a>
         </nav>
     </header>
@@ -84,7 +82,7 @@
                                 {{ project.progress }}%
                             </span>
 
-                            <a class="dashboard-open-button" href="#">
+                            <a class="dashboard-open-button" href="{{ url_for('project_detail', project_id=project.id) }}">
                                 Open Project
                             </a>
                         </div>
