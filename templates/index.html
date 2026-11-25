@@ -9,16 +9,20 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 
 <body>
     <header class="site-header fade-in fade-delay-1">
-        <a class="logo" href="{{ url_for('landing_page') }}">Production Desk</a>
+        <a class="logo" href="{{ url_for('landing_page') }}">
+            Production Desk
+        </a>
 
         <nav class="site-nav" aria-label="Main navigation">
-            <a href="#preview">Features</a>
+            <!-- This now moves the user to the explanation section. -->
+            <a href="#how-it-works">Features</a>
 
             {% if current_user.is_authenticated %}
                 <a href="{{ url_for('dashboard') }}">Dashboard</a>
@@ -31,6 +35,7 @@
     </header>
 
     <main>
+        <!-- Main landing-page introduction. -->
         <section class="hero">
             <div class="hero-content">
                 <p class="eyebrow fade-in fade-delay-2">
@@ -42,7 +47,9 @@
                         Plan a researched video without losing the thread.
                     </span>
 
-                    <span class="heading-typed" id="hero-title" data-text="Plan a researched video without losing the thread.">
+                    <span class="heading-typed"
+                          id="hero-title"
+                          data-text="Plan a researched video without losing the thread.">
                         Plan a researched video without losing the thread.
                     </span>
                 </h1>
@@ -53,11 +60,20 @@
                 </p>
 
                 <div class="hero-actions fade-in fade-delay-4">
-                    <a class="button" href="{{ url_for('dashboard') }}">Start a project</a>
-                    <a class="button button-secondary" href="#preview">See how it works</a>
+                    <a class="button" href="{{ url_for('dashboard') }}">
+                        Start a project
+                    </a>
+
+                    <a class="button button-secondary" href="#how-it-works">
+                        See how it works
+                    </a>
                 </div>
             </div>
 
+            <!--
+                JavaScript changes this example project whenever
+                the landing page is loaded.
+            -->
             <div class="project-preview fade-in fade-delay-3" id="preview">
                 <div class="preview-heading">
                     <div>
@@ -65,7 +81,9 @@
                         <h2 id="preview-title">Why We Remember Stories</h2>
                     </div>
 
-                    <span class="status" id="preview-status">In progress</span>
+                    <span class="status" id="preview-status">
+                        In progress
+                    </span>
                 </div>
 
                 <div class="progress-label">
@@ -82,7 +100,9 @@
 
                     <div>
                         <p class="card-label">Research</p>
-                        <p id="preview-research">8 notes and 5 sources saved</p>
+                        <p id="preview-research">
+                            8 notes and 5 sources saved
+                        </p>
                     </div>
                 </div>
 
@@ -91,8 +111,167 @@
 
                     <div>
                         <p class="card-label">Script</p>
-                        <p id="preview-script">3 of 5 sections completed</p>
+                        <p id="preview-script">
+                            3 of 5 sections completed
+                        </p>
                     </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!--
+            This section explains the complete Production Desk workflow.
+            Both landing-page feature links lead here.
+        -->
+        <section class="how-it-works" id="how-it-works">
+            <div class="how-section-heading">
+                <p class="eyebrow">How Production Desk works</p>
+
+                <h2>
+                    Move from the first idea to the final upload.
+                </h2>
+
+                <p>
+                    Production Desk follows the same stages creators already
+                    use while keeping every part of the project connected.
+                </p>
+            </div>
+
+            <!-- The four major steps in the creator's workflow. -->
+            <div class="workflow-step-grid">
+                <article class="workflow-step-card">
+                    <div class="workflow-step-number">01</div>
+
+                    <div>
+                        <p class="workflow-step-label">Start</p>
+                        <h3>Create a project</h3>
+
+                        <p>
+                            Define the video's objective, current stage,
+                            and target completion date.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="workflow-step-card">
+                    <div class="workflow-step-number">02</div>
+
+                    <div>
+                        <p class="workflow-step-label">Research</p>
+                        <h3>Save notes and sources</h3>
+
+                        <p>
+                            Keep useful information and original source links
+                            together inside the correct project.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="workflow-step-card">
+                    <div class="workflow-step-number">03</div>
+
+                    <div>
+                        <p class="workflow-step-label">Write</p>
+                        <h3>Build the script</h3>
+
+                        <p>
+                            Divide a long video script into smaller,
+                            manageable writing sections.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="workflow-step-card">
+                    <div class="workflow-step-number">04</div>
+
+                    <div>
+                        <p class="workflow-step-label">Produce</p>
+                        <h3>Track production</h3>
+
+                        <p>
+                            Organize recording, editing, review, and
+                            publishing tasks until the video is finished.
+                        </p>
+                    </div>
+                </article>
+            </div>
+
+
+            <!-- A closer look at the three main project workspaces. -->
+            <div class="connected-workspace">
+                <div class="connected-workspace-copy">
+                    <p class="preview-label">One connected workspace</p>
+
+                    <h2>
+                        Return to your project without rebuilding the context.
+                    </h2>
+
+                    <p>
+                        Instead of spreading notes, scripts, and task lists
+                        across separate applications, Production Desk keeps
+                        them connected to one video project.
+                    </p>
+
+                    {% if current_user.is_authenticated %}
+                        <a class="button" href="{{ url_for('dashboard') }}">
+                            Open your dashboard
+                        </a>
+                    {% else %}
+                        <a class="button" href="{{ url_for('register') }}">
+                            Create an account
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="feature-card-grid">
+                    <article class="landing-feature-card">
+                        <div class="landing-feature-icon feature-research-icon"
+                             aria-hidden="true">
+                            R
+                        </div>
+
+                        <div>
+                            <h3>Research</h3>
+
+                            <p>
+                                Save notes, supporting information, and links
+                                to original sources.
+                            </p>
+                        </div>
+                    </article>
+
+                    <article class="landing-feature-card">
+                        <div class="landing-feature-icon feature-script-icon"
+                             aria-hidden="true">
+                            S
+                        </div>
+
+                        <div>
+                            <h3>Script</h3>
+
+                            <p>
+                                Organize the script into sections and see how
+                                much writing has been completed.
+                            </p>
+                        </div>
+                    </article>
+
+                    <article class="landing-feature-card">
+                        <div class="landing-feature-icon feature-production-icon"
+                             aria-hidden="true">
+                            P
+                        </div>
+
+                        <div>
+                            <h3>Production</h3>
+
+                            <p>
+                                Track work completed in your preferred video
+                                and audio editing programs.
+                            </p>
+                        </div>
+                    </article>
                 </div>
             </div>
         </section>

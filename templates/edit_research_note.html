@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Research Note | Production Desk</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+    <header class="dashboard-header">
+        <a class="dashboard-logo" href="{{ url_for('landing_page') }}">
+            Production Desk
+        </a>
+
+        <nav class="dashboard-navigation">
+            <a class="dashboard-nav-link" href="{{ url_for('dashboard') }}">Projects</a>
+            <a class="dashboard-nav-link" href="{{ url_for('create_project') }}">New Project</a>
+            <a class="dashboard-nav-link" href="{{ url_for('profile') }}">Profile</a>
+        </nav>
+    </header>
+
+    <main class="project-workspace">
+
+        <a class="project-back-link"
+           href="{{ url_for('project_detail', project_id=project.id) }}#research-workspace">
+            ← Back to Research
+        </a>
+
+        <section class="research-workspace">
+
+            <div class="project-section-heading">
+                <div>
+                    <p class="project-card-label">Research workspace</p>
+                    <h2>Edit Research Note</h2>
+                </div>
+            </div>
+
+            {% if error %}
+                <div class="research-message research-message-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form class="research-form" method="POST">
+
+                <div class="research-form-group">
+                    <label for="research-title">Note title</label>
+
+                    <input
+                        id="research-title"
+                        name="title"
+                        type="text"
+                        maxlength="150"
+                        value="{{ note.title }}"
+                        required
+                    >
+                </div>
+
+                <div class="research-form-group">
+                    <label for="research-content">Research information</label>
+
+                    <textarea
+                        id="research-content"
+                        name="content"
+                        rows="10"
+                        required
+                    >{{ note.content }}</textarea>
+                </div>
+
+                <div class="research-form-group">
+                    <label for="research-source">Source link (Optional)</label>
+
+                    <input
+                        id="research-source"
+                        name="source_url"
+                        type="url"
+                        maxlength="500"
+                        value="{{ note.source_url or '' }}"
+                    >
+                </div>
+
+                <button class="research-submit-button" type="submit">
+                    Save Changes
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

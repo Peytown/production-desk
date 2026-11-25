@@ -22,108 +22,77 @@
 
         <nav class="dashboard-navigation" aria-label="Application navigation">
             <a class="dashboard-nav-link dashboard-nav-active" href="{{ url_for('dashboard') }}">Projects</a>
-
             <a class="dashboard-nav-link" href="{{ url_for('create_project') }}">New Project</a>
-
             <a class="dashboard-nav-link" href="{{ url_for('profile') }}">Profile</a>
         </nav>
     </header>
 
     <main class="project-workspace">
-        <a class="project-back-link" href="{{ url_for('dashboard') }}">
-            <span aria-hidden="true">←</span>
-            Back to Projects
-        </a>
+        <div class="project-application-layout">
 
-        <section class="project-heading-section">
-            <div class="project-heading-content">
-                <p class="dashboard-eyebrow">Project workspace</p>
+            <!--
+                This sidebar matches the original wireframe. JavaScript uses
+                these links to display one project workspace at a time.
+            -->
+            <aside class="project-sidebar">
+                <a class="project-back-link" href="{{ url_for('dashboard') }}">
+                    <span aria-hidden="true">←</span>
+                    Back to Projects
+                </a>
 
-                <h1>{{ project.title }}</h1>
-
-                <p class="project-objective">
-                    {{ project.objective }}
-                </p>
-            </div>
-
-            <span class="project-stage-badge">
-                {{ project.stage }}
-            </span>
-        </section>
-
-        <section class="project-overview-card" aria-labelledby="project-overview-heading">
-            <div class="project-overview-heading">
-                <div>
-                    <p class="project-card-label">Project overview</p>
-                    <h2 id="project-overview-heading">Current progress</h2>
+                <div class="project-sidebar-heading">
+                    <p>Project workspace</p>
+                    <h2>{{ project.title }}</h2>
                 </div>
 
-                <span class="project-progress-percentage">
-                    {{ project.progress }}%
-                </span>
-            </div>
+                <nav class="project-sidebar-navigation" aria-label="Project sections">
+                    <a class="project-sidebar-link project-sidebar-link-active"
+                    href="#overview-workspace"
+                    data-workspace-link="overview-workspace"
+                    aria-current="page">
+                        Overview
+                    </a>
 
-            <div class="project-progress-track" role="progressbar" aria-label="{{ project.title }} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ project.progress }}">
-                <div class="project-progress-value" style="width: {{ project.progress }}%;"></div>
-            </div>
+                    <a class="project-sidebar-link"
+                    href="#research-workspace"
+                    data-workspace-link="research-workspace">
+                        <span>Research</span>
 
-            <div class="project-overview-details">
-                <div class="project-overview-detail">
+                        <span class="project-sidebar-count">
+                            {{ research_notes|length }}
+                        </span>
+                    </a>
+
+                    <a class="project-sidebar-link"
+                    href="#script-workspace"
+                    data-workspace-link="script-workspace">
+                        <span>Script</span>
+
+                        <span class="project-sidebar-count">
+                            {{ script_sections|length }}
+                        </span>
+                    </a>
+
+                    <a class="project-sidebar-link"
+                    href="#production-workspace"
+                    data-workspace-link="production-workspace">
+                        <span>Production</span>
+
+                        <span class="project-sidebar-count">
+                            {{ production_tasks|length }}
+                        </span>
+                    </a>
+                </nav>
+
+                <div class="project-sidebar-status">
                     <span>Current stage</span>
                     <strong>{{ project.stage }}</strong>
                 </div>
+            </aside>
 
-                <div class="project-overview-detail">
-                    <span>Target date</span>
+            <div class="project-workspace-content">
 
-                    <strong>
-                        {% if project.due_date %}
-                            {{ project.due_date.strftime("%B %d, %Y") }}
-                        {% else %}
-                            No deadline
-                        {% endif %}
-                    </strong>
-                </div>
-
-                <div class="project-overview-detail">
-                    <span>Project status</span>
-
-                    <strong>
-                        {% if project.archived %}
-                            Archived
-                        {% else %}
-                            Active
-                        {% endif %}
-                    </strong>
-                </div>
-            </div>
-        </section>
-
-        <section class="project-tools-section" aria-labelledby="project-tools-heading">
-            <div class="project-section-heading">
-                <div>
-                    <p class="project-card-label">Workspace</p>
-                    <h2 id="project-tools-heading">Build your project</h2>
-                </div>
-
-                <p>
-                    Keep each part of the video connected in one place.
-                </p>
-            </div>
-
-            <section class="research-workspace" id="research-workspace" aria-labelledby="research-heading">
-                <div class="project-section-heading">
-                    <div>
-                        <p class="project-card-label">Research workspace</p>
-                        <h2 id="research-heading">Notes and sources</h2>
-                    </div>
-
-                    <p>
-                        Save important information and keep its original source
-                        connected to the project.
-                    </p>
-                </div>
-
+                <!-- Flash messages from saved or deleted information appear here. -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% for category, message in messages %}
                         <div class="research-message research-message-{{ category }}" role="status">
@@ -132,133 +101,813 @@
                     {% endfor %}
                 {% endwith %}
 
-                <div class="research-layout">
-                    <form class="research-form" action="{{ url_for('add_research_note', project_id=project.id) }}" method="POST">
-                        <h3>Add Research Note</h3>
 
-                        <div class="research-form-group">
-                            <label for="research-title">Note title</label>
-                            <input id="research-title" name="title" type="text" maxlength="150" placeholder="Example: Memory and emotional storytelling" required>
-                        </div>
+                <!-- OVERVIEW WORKSPACE -->
+                <section class="project-workspace-panel"
+                         id="overview-workspace"
+                         data-workspace-panel>
 
-                        <div class="research-form-group">
-                            <label for="research-content">Research information</label>
-                            <textarea id="research-content" name="content" rows="7" placeholder="Write the useful information you found..." required></textarea>
-                        </div>
+                    <section class="project-heading-section">
+                        <div class="project-heading-content">
+                            <p class="dashboard-eyebrow">Project overview</p>
 
-                        <div class="research-form-group">
-                            <label for="research-source">Source link <span>Optional</span></label>
-                            <input id="research-source" name="source_url" type="url" maxlength="500" placeholder="https://example.com/article">
-                        </div>
+                            <h1>{{ project.title }}</h1>
 
-                        <button class="research-submit-button" type="submit">
-                            Save Research Note
-                        </button>
-                    </form>
-
-                    <div class="research-note-list">
-                        {% for note in research_notes %}
-                            <article class="research-note-card">
-                                <div class="research-note-heading">
-                                    <h3>{{ note.title }}</h3>
-
-                                    <time datetime="{{ note.created_at.strftime('%Y-%m-%d') }}">
-                                        {{ note.created_at.strftime("%b %d, %Y") }}
-                                    </time>
-                                </div>
-
-                                <p>{{ note.content }}</p>
-
-                                {% if note.source_url %}
-                                    <a href="{{ note.source_url }}" target="_blank" rel="noopener noreferrer">
-                                        View original source
-                                        <span aria-hidden="true">↗</span>
-                                    </a>
-                                {% endif %}
-                            </article>
-                        {% else %}
-                            <div class="research-empty-state">
-                                <h3>No research notes yet</h3>
-
-                                <p>
-                                    Add your first note using the form to begin
-                                    building the research for this video.
-                                </p>
-                            </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </section>
-
-            <div class="project-tool-grid">
-                <article class="project-tool-card">
-                    <article class="project-tool-card">
-                        <div class="project-tool-icon project-research-icon" aria-hidden="true">
-                            R
-                        </div>
-
-                        <div>
-                            <h3>Research</h3>
-
-                            <p>
-                                {{ research_notes|length }}
-                                {% if research_notes|length == 1 %}
-                                    note saved
-                                {% else %}
-                                    notes saved
-                                {% endif %}
+                            <p class="project-objective">
+                                {{ project.objective }}
                             </p>
                         </div>
 
-                        <a class="project-tool-link" href="#research-workspace">
-                            Open Research
-                        </a>
-                    </article>
+                        <span class="project-stage-badge">
+                            {{ project.stage }}
+                        </span>
+                    </section>
 
-                    <span class="project-coming-soon">
-                        Coming next
-                    </span>
-                </article>
+                    <section class="project-overview-card"
+                             aria-labelledby="project-overview-heading">
 
-                <article class="project-tool-card">
-                    <div class="project-tool-icon project-script-icon" aria-hidden="true">
-                        S
-                    </div>
+                        <div class="project-overview-heading">
+                            <div>
+                                <p class="project-card-label">Project overview</p>
+                                <h2 id="project-overview-heading">Current progress</h2>
+                            </div>
 
-                    <div>
-                        <h3>Script</h3>
+                            <span class="project-progress-percentage">
+                                {{ project.progress }}%
+                            </span>
+                        </div>
+
+                        <div class="project-progress-track"
+                             role="progressbar"
+                             aria-label="{{ project.title }} progress"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="{{ project.progress }}">
+
+                            <div class="project-progress-value"
+                                 style="width: {{ project.progress }}%;">
+                            </div>
+                        </div>
+
+                        <div class="project-overview-details">
+                            <div class="project-overview-detail">
+                                <span>Current stage</span>
+                                <strong>{{ project.stage }}</strong>
+                            </div>
+
+                            <div class="project-overview-detail">
+                                <span>Target date</span>
+
+                                <strong>
+                                    {% if project.due_date %}
+                                        {{ project.due_date.strftime("%B %d, %Y") }}
+                                    {% else %}
+                                        No deadline
+                                    {% endif %}
+                                </strong>
+                            </div>
+
+                            <div class="project-overview-detail">
+                                <span>Project status</span>
+
+                                <strong>
+                                    {% if project.archived %}
+                                        Archived
+                                    {% else %}
+                                        Active
+                                    {% endif %}
+                                </strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="project-dashboard-summary">
+                        <div class="project-section-heading">
+                            <div>
+                                <p class="project-card-label">Workspace</p>
+                                <h2>Build your project</h2>
+                            </div>
+
+                            <p>
+                                Keep each part of the video connected in one place.
+                            </p>
+                        </div>
+
+                        <div class="project-tool-grid">
+                            <article class="project-tool-card">
+                                <div class="project-tool-icon project-research-icon" aria-hidden="true">
+                                    R
+                                </div>
+
+                                <div>
+                                    <h3>Research</h3>
+
+                                    <p>
+                                        {{ research_notes|length }}
+
+                                        {% if research_notes|length == 1 %}
+                                            note saved
+                                        {% else %}
+                                            notes saved
+                                        {% endif %}
+                                    </p>
+                                </div>
+
+                                <a class="project-tool-link"
+                                   href="#research-workspace"
+                                   data-workspace-link="research-workspace">
+                                    Open Research
+                                </a>
+                            </article>
+
+                            <article class="project-tool-card">
+                                <div class="project-tool-icon project-script-icon" aria-hidden="true">
+                                    S
+                                </div>
+
+                                <div>
+                                    <h3>Script</h3>
+
+                                    <p>
+                                        {{ script_sections|length }}
+
+                                        {% if script_sections|length == 1 %}
+                                            section saved
+                                        {% else %}
+                                            sections saved
+                                        {% endif %}
+                                    </p>
+                                </div>
+
+                                <a class="project-tool-link"
+                                   href="#script-workspace"
+                                   data-workspace-link="script-workspace">
+                                    Open Script
+                                </a>
+                            </article>
+
+                            <article class="project-tool-card">
+                                <div class="project-tool-icon project-tasks-icon" aria-hidden="true">
+                                    T
+                                </div>
+
+                                <div>
+                                    <h3>Production Tasks</h3>
+
+                                    <p>
+                                        Organize recording, editing, review,
+                                        and publication tasks.
+                                    </p>
+                                </div>
+
+                                <a class="project-tool-link"
+                                   href="#production-workspace"
+                                   data-workspace-link="production-workspace">
+                                    Open Production
+                                </a>
+                            </article>
+                        </div>
+                    </section>
+                </section>
+
+
+                <!-- RESEARCH WORKSPACE -->
+                <section class="project-workspace-panel"
+                         id="research-workspace"
+                         data-workspace-panel
+                         hidden>
+
+                    <div class="project-section-heading">
+                        <div>
+                            <p class="project-card-label">Research workspace</p>
+                            <h1>Notes and sources</h1>
+                        </div>
 
                         <p>
-                            Divide the script into manageable sections
-                            and track writing progress.
+                            Save important information and keep its original
+                            source connected to the project.
                         </p>
                     </div>
 
-                    <span class="project-coming-soon">
-                        Coming next
-                    </span>
-                </article>
+                    <div class="research-layout">
+                        <form class="research-form"
+                              action="{{ url_for('add_research_note', project_id=project.id) }}"
+                              method="POST">
 
-                <article class="project-tool-card">
-                    <div class="project-tool-icon project-tasks-icon" aria-hidden="true">
-                        T
+                            <h3>Add Research Note</h3>
+
+                            <div class="research-form-group">
+                                <label for="research-title">Note title</label>
+
+                                <input id="research-title"
+                                       name="title"
+                                       type="text"
+                                       maxlength="150"
+                                       placeholder="Example: Memory and emotional storytelling"
+                                       required>
+                            </div>
+
+                            <div class="research-form-group">
+                                <label for="research-content">
+                                    Research information
+                                </label>
+
+                                <textarea id="research-content"
+                                          name="content"
+                                          rows="7"
+                                          placeholder="Write the useful information you found..."
+                                          required></textarea>
+                            </div>
+
+                            <div class="research-form-group">
+                                <label for="research-source">
+                                    Source link
+                                    <span>Optional</span>
+                                </label>
+
+                                <input id="research-source"
+                                       name="source_url"
+                                       type="url"
+                                       maxlength="500"
+                                       placeholder="https://example.com/article">
+                            </div>
+
+                            <button class="research-submit-button" type="submit">
+                                Save Research Note
+                            </button>
+                        </form>
+
+                        <div class="research-note-list">
+                            {% for note in research_notes %}
+                                <article class="research-note-card">
+                                    <div class="research-note-heading">
+                                        <h3>{{ note.title }}</h3>
+
+                                        <time datetime="{{ note.created_at.strftime('%Y-%m-%d') }}">
+                                            {{ note.created_at.strftime("%b %d, %Y") }}
+                                        </time>
+                                    </div>
+
+                                    <p>{{ note.content }}</p>
+
+                                    {% if note.source_url %}
+                                        <a href="{{ note.source_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer">
+                                            View original source
+                                            <span aria-hidden="true">↗</span>
+                                        </a>
+                                    {% endif %}
+
+                                    <div class="research-note-actions">
+                                        <a class="research-edit-button"
+                                           href="{{ url_for(
+                                               'edit_research_note',
+                                               project_id=project.id,
+                                               note_id=note.id
+                                           ) }}">
+                                            Edit
+                                        </a>
+
+                                        <form action="{{ url_for(
+                                                  'delete_research_note',
+                                                  project_id=project.id,
+                                                  note_id=note.id
+                                              ) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Are you sure you want to delete this research note?');">
+
+                                            <button class="research-delete-button"
+                                                    type="submit">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </article>
+
+                            {% else %}
+                                <div class="research-empty-state">
+                                    <h3>No research notes yet</h3>
+
+                                    <p>
+                                        Add your first note using the form to begin
+                                        building the research for this video.
+                                    </p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- SCRIPT WORKSPACE -->
+                <section class="project-workspace-panel"
+                         id="script-workspace"
+                         data-workspace-panel
+                         hidden>
+
+                    <div class="script-workspace-heading">
+                        <div>
+                            <p class="project-card-label">Script workspace</p>
+                            <h1>Script sections</h1>
+
+                            <p class="script-workspace-description">
+                                Organize your video script into manageable sections.
+                            </p>
+                        </div>
+
+                        <div class="script-workspace-summary">
+                            <strong>{{ script_sections|length }}</strong>
+
+                            <span>
+                                {% if script_sections|length == 1 %}
+                                    section
+                                {% else %}
+                                    sections
+                                {% endif %}
+                            </span>
+                        </div>
                     </div>
 
-                    <div>
-                        <h3>Production Tasks</h3>
+                    <div class="script-layout">
+                        <form class="script-form"
+                              action="{{ url_for('add_script_section', project_id=project.id) }}"
+                              method="POST">
 
-                        <p>
-                            Organize recording, editing, review, and
-                            publication tasks.
-                        </p>
+                            <div class="script-form-heading">
+                                <span class="script-form-icon" aria-hidden="true">
+                                    +
+                                </span>
+
+                                <div>
+                                    <h3>Add Script Section</h3>
+                                    <p>Create another part of your video script.</p>
+                                </div>
+                            </div>
+
+                            <div class="script-form-group">
+                                <label for="script-title">Section title</label>
+
+                                <input id="script-title"
+                                       name="title"
+                                       type="text"
+                                       maxlength="150"
+                                       placeholder="Example: Introduction"
+                                       required>
+                            </div>
+
+                            <div class="script-form-group">
+                                <label for="script-content">Script content</label>
+
+                                <textarea id="script-content"
+                                          name="content"
+                                          rows="10"
+                                          placeholder="Start writing your script..."
+                                          required></textarea>
+                            </div>
+
+                            <button class="script-submit-button" type="submit">
+                                Save Script Section
+                            </button>
+                        </form>
+
+                        <div class="script-section-list">
+                            {% for section in script_sections %}
+                                <article class="script-section-card">
+                                    <div class="script-section-heading">
+                                        <div class="script-section-title">
+                                            <span class="script-section-number">
+                                                {{ "%02d"|format(loop.index) }}
+                                            </span>
+
+                                            <div>
+                                                <h3>{{ section.title }}</h3>
+
+                                                <p class="script-section-date">
+                                                    Added {{ section.created_at.strftime("%b %d, %Y") }}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {% if section.completed %}
+                                            <span class="script-status script-status-complete">
+                                                Completed
+                                            </span>
+                                        {% else %}
+                                            <span class="script-status script-status-progress">
+                                                In progress
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="script-section-content">
+                                        {{ section.content }}
+                                    </div>
+
+                                    <div class="script-section-footer">
+                                        <span>
+                                            {{ section.content.split()|length }}
+
+                                            {% if section.content.split()|length == 1 %}
+                                                word
+                                            {% else %}
+                                                words
+                                            {% endif %}
+                                        </span>
+
+                                        <span>
+                                            Section {{ loop.index }} of
+                                            {{ script_sections|length }}
+                                        </span>
+                                    </div>
+                                </article>
+
+                            {% else %}
+                                <div class="script-empty-state">
+                                    <div class="script-empty-icon" aria-hidden="true">
+                                        S
+                                    </div>
+
+                                    <h3>No script sections yet</h3>
+
+                                    <p>
+                                        Add your first section using the form to
+                                        begin building your video script.
+                                    </p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- PRODUCTION WORKSPACE -->
+                <section class="project-workspace-panel"
+                        id="production-workspace"
+                        data-workspace-panel
+                        hidden>
+
+                    <div class="production-workspace-heading">
+                        <div>
+                            <p class="project-card-label">Production workspace</p>
+                            <h1>Production tasks</h1>
+
+                            <p class="production-workspace-description">
+                                Track the work that happens while recording,
+                                editing, reviewing, and publishing your video.
+                            </p>
+                        </div>
+
+                        <div class="production-workspace-summary">
+                            <strong>{{ production_tasks|length }}</strong>
+
+                            <span>
+                                {% if production_tasks|length == 1 %}
+                                    task
+                                {% else %}
+                                    tasks
+                                {% endif %}
+                            </span>
+                        </div>
                     </div>
 
-                    <span class="project-coming-soon">
-                        Coming next
-                    </span>
-                </article>
+                    <!--
+                        The Add Task form stays collapsed until the user clicks
+                        the Add Task button.
+                    -->
+                    <details class="production-task-creator">
+                        <summary>
+                            <span aria-hidden="true">+</span>
+                            Add Task
+                        </summary>
+
+                        <form class="production-task-form"
+                            action="{{ url_for('add_production_task', project_id=project.id) }}"
+                            method="POST">
+
+                            <div class="production-form-heading">
+                                <div>
+                                    <h2>Create a production task</h2>
+
+                                    <p>
+                                        Add work that needs to be completed outside
+                                        Production Desk.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="production-form-grid">
+                                <div class="production-form-group production-title-field">
+                                    <label for="production-title">Task title</label>
+
+                                    <input id="production-title"
+                                        name="title"
+                                        type="text"
+                                        maxlength="150"
+                                        placeholder="Example: Record the introduction"
+                                        required>
+                                </div>
+
+                                <div class="production-form-group">
+                                    <label for="production-category">Category</label>
+
+                                    <select id="production-category"
+                                            name="category"
+                                            required>
+                                        <option value="Recording">Recording</option>
+                                        <option value="Editing">Editing</option>
+                                        <option value="Review & Publish">
+                                            Review &amp; Publish
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="production-form-group">
+                                    <label for="production-priority">Priority</label>
+
+                                    <select id="production-priority"
+                                            name="priority"
+                                            required>
+                                        <option value="Low">Low</option>
+                                        <option value="Normal" selected>Normal</option>
+                                        <option value="High">High</option>
+                                    </select>
+                                </div>
+
+                                <div class="production-form-group">
+                                    <label for="production-due-date">
+                                        Due date
+                                        <span>Optional</span>
+                                    </label>
+
+                                    <input id="production-due-date"
+                                        name="due_date"
+                                        type="date">
+                                </div>
+                            </div>
+
+                            <div class="production-form-actions">
+                                <button class="production-submit-button" type="submit">
+                                    Save Production Task
+                                </button>
+                            </div>
+                        </form>
+                    </details>
+
+                    <div class="production-board">
+
+                        <!-- RECORDING COLUMN -->
+                        {% set recording_tasks = production_tasks
+                            |selectattr("category", "equalto", "Recording")
+                            |list %}
+
+                        <section class="production-column">
+                            <div class="production-column-heading">
+                                <div>
+                                    <span class="production-column-icon production-recording-icon"
+                                        aria-hidden="true">
+                                        R
+                                    </span>
+
+                                    <h2>Recording</h2>
+                                </div>
+
+                                <span class="production-column-count">
+                                    {{ recording_tasks|length }}
+                                </span>
+                            </div>
+
+                            <div class="production-task-list">
+                                {% for task in recording_tasks %}
+                                    <article class="production-task-card{% if task.completed %} production-task-completed{% endif %}">
+                                        <div class="production-task-heading">
+                                            <h3>{{ task.title }}</h3>
+
+                                            <span class="production-priority production-priority-{{ task.priority|lower }}">
+                                                {{ task.priority }}
+                                            </span>
+                                        </div>
+
+                                        <div class="production-task-information">
+                                            <span>
+                                                {% if task.due_date %}
+                                                    Due {{ task.due_date.strftime("%b %d, %Y") }}
+                                                {% else %}
+                                                    No deadline
+                                                {% endif %}
+                                            </span>
+
+                                            {% if task.completed %}
+                                                <strong>Completed</strong>
+                                            {% else %}
+                                                <strong>Not completed</strong>
+                                            {% endif %}
+                                        </div>
+                                    </article>
+
+                                {% else %}
+                                    <div class="production-column-empty">
+                                        <p>No recording tasks yet.</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </section>
+
+
+                        <!-- EDITING COLUMN -->
+                        {% set editing_tasks = production_tasks
+                            |selectattr("category", "equalto", "Editing")
+                            |list %}
+
+                        <section class="production-column">
+                            <div class="production-column-heading">
+                                <div>
+                                    <span class="production-column-icon production-editing-icon"
+                                        aria-hidden="true">
+                                        E
+                                    </span>
+
+                                    <h2>Editing</h2>
+                                </div>
+
+                                <span class="production-column-count">
+                                    {{ editing_tasks|length }}
+                                </span>
+                            </div>
+
+                            <div class="production-task-list">
+                                {% for task in editing_tasks %}
+                                    <article class="production-task-card{% if task.completed %} production-task-completed{% endif %}">
+                                        <div class="production-task-heading">
+                                            <h3>{{ task.title }}</h3>
+
+                                            <span class="production-priority production-priority-{{ task.priority|lower }}">
+                                                {{ task.priority }}
+                                            </span>
+                                        </div>
+
+                                        <div class="production-task-information">
+                                            <span>
+                                                {% if task.due_date %}
+                                                    Due {{ task.due_date.strftime("%b %d, %Y") }}
+                                                {% else %}
+                                                    No deadline
+                                                {% endif %}
+                                            </span>
+
+                                            {% if task.completed %}
+                                                <strong>Completed</strong>
+                                            {% else %}
+                                                <strong>Not completed</strong>
+                                            {% endif %}
+                                        </div>
+                                    </article>
+
+                                {% else %}
+                                    <div class="production-column-empty">
+                                        <p>No editing tasks yet.</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </section>
+
+
+                        <!-- REVIEW AND PUBLISH COLUMN -->
+                        {% set review_tasks = production_tasks
+                            |selectattr("category", "equalto", "Review & Publish")
+                            |list %}
+
+                        <section class="production-column">
+                            <div class="production-column-heading">
+                                <div>
+                                    <span class="production-column-icon production-review-icon"
+                                        aria-hidden="true">
+                                        P
+                                    </span>
+
+                                    <h2>Review &amp; Publish</h2>
+                                </div>
+
+                                <span class="production-column-count">
+                                    {{ review_tasks|length }}
+                                </span>
+                            </div>
+
+                            <div class="production-task-list">
+                                {% for task in review_tasks %}
+                                    <article class="production-task-card{% if task.completed %} production-task-completed{% endif %}">
+                                        <div class="production-task-heading">
+                                            <h3>{{ task.title }}</h3>
+
+                                            <span class="production-priority production-priority-{{ task.priority|lower }}">
+                                                {{ task.priority }}
+                                            </span>
+                                        </div>
+
+                                        <div class="production-task-information">
+                                            <span>
+                                                {% if task.due_date %}
+                                                    Due {{ task.due_date.strftime("%b %d, %Y") }}
+                                                {% else %}
+                                                    No deadline
+                                                {% endif %}
+                                            </span>
+
+                                            {% if task.completed %}
+                                                <strong>Completed</strong>
+                                            {% else %}
+                                                <strong>Not completed</strong>
+                                            {% endif %}
+                                        </div>
+                                    </article>
+
+                                {% else %}
+                                    <div class="production-column-empty">
+                                        <p>No review or publishing tasks yet.</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </section>
+                    </div>
+                </section>
             </div>
-        </section>
+        </div>
     </main>
+
+
+    <!--
+        This script switches between the four workspace panels without
+        reloading the page. It also reads the URL hash after a form saves.
+    -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const workspaceLinks = document.querySelectorAll(
+                "[data-workspace-link]"
+            );
+
+            const workspacePanels = document.querySelectorAll(
+                "[data-workspace-panel]"
+            );
+
+            function showWorkspace(workspaceId) {
+                const requestedPanel = document.getElementById(workspaceId);
+
+                if (!requestedPanel) {
+                    workspaceId = "overview-workspace";
+                }
+
+                workspacePanels.forEach(function (panel) {
+                    panel.hidden = panel.id !== workspaceId;
+                });
+
+                workspaceLinks.forEach(function (link) {
+                    const isActive =
+                        link.dataset.workspaceLink === workspaceId;
+
+                    link.classList.toggle(
+                        "project-sidebar-link-active",
+                        isActive
+                    );
+
+                    if (
+                        link.classList.contains("project-sidebar-link")
+                    ) {
+                        if (isActive) {
+                            link.setAttribute("aria-current", "page");
+                        } else {
+                            link.removeAttribute("aria-current");
+                        }
+                    }
+                });
+            }
+
+            workspaceLinks.forEach(function (link) {
+                link.addEventListener("click", function (event) {
+                    event.preventDefault();
+
+                    const workspaceId = link.dataset.workspaceLink;
+
+                    showWorkspace(workspaceId);
+
+                    history.replaceState(
+                        null,
+                        "",
+                        "#" + workspaceId
+                    );
+
+                    window.scrollTo({
+                        top: 0,
+                        behavior: "smooth"
+                    });
+                });
+            });
+
+            const startingWorkspace =
+                window.location.hash.replace("#", "") ||
+                "overview-workspace";
+
+            showWorkspace(startingWorkspace);
+        });
+    </script>
 </body>
 </html>

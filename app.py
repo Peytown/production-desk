@@ -211,7 +211,7 @@ class Project(db.Model):
         nullable=False,
     )
 
-    # One project can contain multiple research notes.
+        # One project can contain multiple research notes.
     # If the project is deleted later, its research notes should
     # also be removed instead of being left behind.
     research_notes = db.relationship(
@@ -221,6 +221,23 @@ class Project(db.Model):
         cascade="all, delete-orphan",
     )
 
+    # One project can contain multiple script sections.
+    # Deleting a project should also remove its script sections.
+    script_sections = db.relationship(
+        "ScriptSection",
+        backref="project",
+        lazy=True,
+        cascade="all, delete-orphan",
+    )
+
+    # One project can contain multiple production tasks.
+    # Deleting a project should also remove its tasks.
+    production_tasks = db.relationship(
+        "ProductionTask",
+        backref="project",
+        lazy=True,
+        cascade="all, delete-orphan",
+    )
 
 # Flask-Login saves the current user's ID inside the session.
 # This function uses that ID to find the full User object again.
@@ -287,8 +304,124 @@ class ResearchNote(db.Model):
         nullable=False,
     )
 
-# I need to make sure the new database contains tables for both
-# User and Project. The old database was deleted before this step.
+
+class ScriptSection(db.Model):
+    """
+    This class describes one section of a project's script.
+
+    Every ScriptSection object becomes one row in the database.
+    Each section belongs to one Project.
+    """
+
+    # Every script section needs a unique ID.
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    # This stores the section's heading.
+    title = db.Column(
+        db.String(150),
+        nullable=False,
+    )
+
+    # This stores the actual written script.
+    content = db.Column(
+        db.Text,
+        nullable=False,
+    )
+
+    # This tracks whether the section has been completed.
+    # New sections begin as incomplete.
+    completed = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    # This records when the section was created.
+    created_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.now,
+    )
+
+    # This connects the section to its project.
+    project_id = db.Column(
+        db.Integer,
+        db.ForeignKey("project.id"),
+        nullable=False,
+    )
+
+class ProductionTask(db.Model):
+    """
+    This class describes one production task inside a project.
+
+    Production tasks help the user organize work that happens
+    outside Production Desk, such as recording or editing video.
+    """
+
+    # Every production task needs a unique ID.
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+    )
+
+    # This stores a short description of the work that needs
+    # to be completed.
+    title = db.Column(
+        db.String(150),
+        nullable=False,
+    )
+
+    # This decides which column the task appears inside.
+    # The current categories are Recording, Editing, and
+    # Review & Publish.
+    category = db.Column(
+        db.String(50),
+        nullable=False,
+        default="Recording",
+    )
+
+    # This helps the user decide which tasks need attention first.
+    # New tasks begin with Normal priority.
+    priority = db.Column(
+        db.String(20),
+        nullable=False,
+        default="Normal",
+    )
+
+    # A task can have its own deadline, but the deadline is optional.
+    due_date = db.Column(
+        db.Date,
+        nullable=True,
+    )
+
+    # This tracks whether the user has finished the task.
+    # Every new task begins as incomplete.
+    completed = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    # This records when the task was originally created.
+    # I can use this to display older tasks before newer ones.
+    created_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.now,
+    )
+
+    # This connects the task to the project it belongs to.
+    project_id = db.Column(
+        db.Integer,
+        db.ForeignKey("project.id"),
+        nullable=False,
+    )
+
+# Make sure the database contains tables for all application models.
+# New model tables will be created without deleting existing information.
 with app.app_context():
     db.create_all()
 
@@ -530,23 +663,200 @@ def dashboard():
 @app.route("/projects/<int:project_id>")
 @login_required
 def project_detail(project_id):
+    # First, I need to verify that this project belongs
+    # to the currently logged-in user.
     project = get_current_user_project(project_id)
 
-    # I want the newest research notes to appear first.
+    # Retrieve all research notes connected to this project.
     research_statement = (
         db.select(ResearchNote)
         .where(ResearchNote.project_id == project.id)
-        .order_by(ResearchNote.created_at.desc())
+        .order_by(ResearchNote.created_at.asc())
     )
 
     research_notes = db.session.execute(
         research_statement
     ).scalars().all()
 
+    # Retrieve all script sections connected to this project.
+    script_statement = (
+        db.select(ScriptSection)
+        .where(ScriptSection.project_id == project.id)
+        .order_by(ScriptSection.created_at.asc())
+    )
+
+    script_sections = db.session.execute(
+        script_statement
+    ).scalars().all()
+
+    # Retrieve all production tasks connected to this project.
+    # Incomplete tasks appear before completed tasks.
+    production_statement = (
+        db.select(ProductionTask)
+        .where(ProductionTask.project_id == project.id)
+        .order_by(
+            ProductionTask.completed.asc(),
+            ProductionTask.created_at.asc(),
+        )
+    )
+
+    production_tasks = db.session.execute(
+        production_statement
+    ).scalars().all()
+
+    # Give the project and all three workspace collections
+    # to the project-detail template.
     return render_template(
         "project_detail.html",
         project=project,
         research_notes=research_notes,
+        script_sections=script_sections,
+        production_tasks=production_tasks,
+    )
+
+
+# This route allows users to add sections to their project scripts.
+
+@app.route(
+    "/projects/<int:project_id>/script",
+    methods=["POST"]
+)
+@login_required
+def add_script_section(project_id):
+
+    # Verify that the project belongs to the current user.
+    project = get_current_user_project(project_id)
+
+    title = request.form.get("title", "").strip()
+    content = request.form.get("content", "").strip()
+
+    # Both fields are required.
+    if not title or not content:
+
+        flash(
+            "Please enter a title and script content.",
+            "error"
+        )
+
+    else:
+
+        # Create a new section connected to this project.
+        new_section = ScriptSection(
+            title=title,
+            content=content,
+            project_id=project.id,
+        )
+
+        db.session.add(new_section)
+        db.session.commit()
+
+        flash("Script section saved.", "success")
+
+    return redirect(
+        url_for(
+            "project_detail",
+            project_id=project.id
+        ) + "#script-workspace"
+    )
+
+# This route processes the form used to create production tasks.
+# It only accepts POST because it saves new database information.
+@app.route(
+    "/projects/<int:project_id>/production",
+    methods=["POST"],
+)
+@login_required
+def add_production_task(project_id):
+    # Confirm that the selected project belongs to the
+    # currently logged-in user.
+    project = get_current_user_project(project_id)
+
+    # Collect the task information from the production form.
+    title = request.form.get("title", "").strip()
+    category = request.form.get("category", "Recording")
+    priority = request.form.get("priority", "Normal")
+    due_date_text = request.form.get("due_date", "")
+
+    # These are the only production categories the application
+    # should currently accept.
+    valid_categories = {
+        "Recording",
+        "Editing",
+        "Review & Publish",
+    }
+
+    # These are the only priority values the application
+    # should currently accept.
+    valid_priorities = {
+        "Low",
+        "Normal",
+        "High",
+    }
+
+    # Someone could alter the HTML form, so I still need to
+    # check the submitted category and priority on the server.
+    if category not in valid_categories:
+        category = "Recording"
+
+    if priority not in valid_priorities:
+        priority = "Normal"
+
+    # Every production task needs a title.
+    if not title:
+        flash(
+            "Please enter a production task title.",
+            "error",
+        )
+
+    else:
+        # The task begins without a deadline unless the user
+        # selected one in the form.
+        due_date = None
+
+        if due_date_text:
+            try:
+                # HTML sends the date as YYYY-MM-DD text.
+                # I need to turn it into a Python date object.
+                due_date = datetime.strptime(
+                    due_date_text,
+                    "%Y-%m-%d",
+                ).date()
+
+            except ValueError:
+                flash(
+                    "Please enter a valid task due date.",
+                    "error",
+                )
+
+                return redirect(
+                    url_for(
+                        "project_detail",
+                        project_id=project.id,
+                    ) + "#production-workspace"
+                )
+
+        # Create the task and connect it to this project.
+        new_task = ProductionTask(
+            title=title,
+            category=category,
+            priority=priority,
+            due_date=due_date,
+            completed=False,
+            project_id=project.id,
+        )
+
+        # Save the task permanently.
+        db.session.add(new_task)
+        db.session.commit()
+
+        flash("Production task saved.", "success")
+
+    # Return to the Production workspace after processing the form.
+    return redirect(
+        url_for(
+            "project_detail",
+            project_id=project.id,
+        ) + "#production-workspace"
     )
 
 # This route processes the form for adding research to a project.
@@ -554,15 +864,17 @@ def project_detail(project_id):
 @app.route("/projects/<int:project_id>/research", methods=["POST"])
 @login_required
 def add_research_note(project_id):
+    # Find the project and confirm that it belongs to
+    # the currently logged-in user.
     project = get_current_user_project(project_id)
 
-    # These names need to match the name attributes in the HTML form.
+    # These names match the name attributes used
+    # inside the research form.
     title = request.form.get("title", "").strip()
     content = request.form.get("content", "").strip()
     source_url = request.form.get("source_url", "").strip()
 
-    # The title and content are required even if someone bypasses
-    # the browser's built-in form validation.
+    # A research note needs a title and written information.
     if not title or not content:
         flash(
             "Please enter a title and information for the note.",
@@ -570,6 +882,7 @@ def add_research_note(project_id):
         )
 
     else:
+        # Create a new research note connected to this project.
         new_note = ResearchNote(
             title=title,
             content=content,
@@ -577,13 +890,13 @@ def add_research_note(project_id):
             project_id=project.id,
         )
 
+        # Save the new note permanently.
         db.session.add(new_note)
         db.session.commit()
 
         flash("Research note saved.", "success")
 
-    # The section ID returns the user directly to the research
-    # workspace instead of sending them to the top of the page.
+    # Return to the research workspace after processing the form.
     return redirect(
         url_for(
             "project_detail",
@@ -591,21 +904,111 @@ def add_research_note(project_id):
         ) + "#research-workspace"
     )
 
-    project = db.session.execute(
-        project_statement
+# Editing existing research notes.
+
+@app.route(
+    "/projects/<int:project_id>/research/<int:note_id>/edit",
+    methods=["GET", "POST"]
+)
+@login_required
+def edit_research_note(project_id, note_id):
+
+    # First, let's verify that the project belongs to the logged-in user.
+    project = get_current_user_project(project_id)
+
+    # Find the research note inside that specific project.
+    note_statement = db.select(ResearchNote).where(
+        ResearchNote.id == note_id,
+        ResearchNote.project_id == project.id
+    )
+
+    note = db.session.execute(
+        note_statement
     ).scalar_one_or_none()
 
-    # If there is no matching project, I want Flask to display
-    # a standard Not Found response instead of exposing anything.
-    if project is None:
+    # Do not allow someone to edit a note that does not belong
+    # to the selected project.
+    if note is None:
         abort(404)
 
-    # I am giving the project to the template so the page can
-    # display its title, objective, stage, deadline, and progress.
+    error = None
+
+    if request.method == "POST":
+
+        title = request.form.get("title", "").strip()
+        content = request.form.get("content", "").strip()
+        source_url = request.form.get("source_url", "").strip()
+
+        # The title and content are required.
+        if not title or not content:
+
+            error = "Please complete the title and research information."
+
+        else:
+
+            # Update the existing note instead of creating another one.
+            note.title = title
+            note.content = content
+            note.source_url = source_url or None
+
+            db.session.commit()
+
+            flash("Research note updated.", "success")
+
+            return redirect(
+                url_for(
+                    "project_detail",
+                    project_id=project.id
+                ) + "#research-workspace"
+            )
+
     return render_template(
-        "project_detail.html",
+        "edit_research_note.html",
         project=project,
+        note=note,
+        error=error
     )
+
+
+# This route allows users to delete an existing research note.
+
+@app.route(
+    "/projects/<int:project_id>/research/<int:note_id>/delete",
+    methods=["POST"]
+)
+@login_required
+def delete_research_note(project_id, note_id):
+
+    # Verify that the project belongs to the logged-in user.
+    project = get_current_user_project(project_id)
+
+    # Find the research note inside the selected project.
+    note_statement = db.select(ResearchNote).where(
+        ResearchNote.id == note_id,
+        ResearchNote.project_id == project.id
+    )
+
+    note = db.session.execute(
+        note_statement
+    ).scalar_one_or_none()
+
+    # Prevent deletion if the note does not belong to this project.
+    if note is None:
+        abort(404)
+
+    # Delete the note from the database.
+    db.session.delete(note)
+    db.session.commit()
+
+    flash("Research note deleted.", "success")
+
+    return redirect(
+        url_for(
+            "project_detail",
+            project_id=project.id
+        ) + "#research-workspace"
+    )
+
 
 # GET displays the New Project page.
 # POST processes the New Project form.
