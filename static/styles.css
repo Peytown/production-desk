@@ -2833,9 +2833,6 @@ html {
     }
 }
 
-
-/* Make the selected sidebar option transition smoothly. */
-
 .project-sidebar-link {
     transition:
         color 180ms ease,
@@ -2857,9 +2854,6 @@ html {
     }
 }
 
-
-/* Respect users who have disabled interface animations. */
-
 @media (prefers-reduced-motion: reduce) {
     .project-workspace-panel:not([hidden]),
     .project-sidebar-link-active {
@@ -2871,3 +2865,112 @@ html {
     }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    [data-auto-dismiss] {
+        animation: flash-message-fade-out 250ms ease-out 3.7s forwards;
+    }
+}
+
+@keyframes flash-message-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.script-section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.script-section-actions > details {
+    min-width: 0;
+}
+
+.script-section-actions summary {
+    display: inline-block;
+    list-style: none;
+    padding: 7px 12px;
+    border: 1px solid #ddd7e5;
+    border-radius: 8px;
+    background: #f7f3fb;
+    color: #67458f;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.script-section-actions summary::-webkit-details-marker {
+    display: none;
+}
+
+.script-section-actions summary:hover,
+.script-section-actions details[open] > summary {
+    background: #eee6f7;
+}
+
+.script-section-actions summary:focus-visible {
+    outline: 2px solid #74529c;
+    outline-offset: 3px;
+}
+
+.script-section-actions > details > form {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid #eee8f2;
+    border-radius: 10px;
+    background: #fbfafd;
+}
+
+.script-section-actions details:last-child > summary,
+.script-section-actions .research-delete-button {
+    color: #9f303b;
+    border: 1px solid #efccd0;
+    background: #fff4f4;
+}
+
+.script-section-actions .research-delete-button {
+    padding: 7px 12px;
+    border-radius: 8px;
+}
+
+.script-section-actions details:last-child > p {
+    margin: 12px 0 0;
+    color: #73454b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.script-section-actions {
+    position: relative;
+    display: block;
+    padding-top: 2.25rem;
+}
+
+.script-section-actions > details > summary {
+    position: absolute;
+    top: 0;
+    box-sizing: border-box;
+}
+
+.script-section-actions > details:first-child > summary {
+    left: 0;
+    width: 4rem;
+    text-align: center;
+}
+
+.script-section-actions > details:last-child > summary {
+    left: 4.5rem;
+}
+
+.script-section-actions > details:first-child[open] > summary {
+    background: #67458f;
+    border-color: #67458f;
+    color: #fff;
+}
+
+.script-section-actions > details:last-child[open] > summary {
+    background: #9f303b;
+    border-color: #9f303b;
+    color: #fff;
+}

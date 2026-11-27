@@ -15,6 +15,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    session,
     url_for,
 )
 
@@ -38,6 +39,8 @@ from werkzeug.security import (
     check_password_hash,
     generate_password_hash,
 )
+
+from secrets import compare_digest, token_urlsafe
 
 
 # This creates the main Flask application.
@@ -704,6 +707,9 @@ def project_detail(project_id):
         production_statement
     ).scalars().all()
 
+    if "script_form_token" not in session:
+        session["script_form_token"] = token_urlsafe(32)
+
     # Give the project and all three workspace collections
     # to the project-detail template.
     return render_template(
@@ -758,6 +764,61 @@ def add_script_section(project_id):
             project_id=project.id
         ) + "#script-workspace"
     )
+
+def get_script_section_for_save(project_id, section_id):
+    # I only accept forms that came from this user's session.
+    expected_token = session.get("script_form_token", "")
+    submitted_token = request.form.get("script_form_token", "")
+
+    if not expected_token or not compare_digest(
+        expected_token.encode(), submitted_token.encode()
+    ):
+        abort(400)
+
+    # I check who owns the project, then make sure the section is inside it.
+    project = get_current_user_project(project_id)
+    statement = db.select(ScriptSection).where(
+        ScriptSection.id == section_id,
+        ScriptSection.project_id == project.id,
+    )
+    section = db.session.execute(statement).scalar_one_or_none()
+
+    if section is None:
+        abort(404)
+
+    return project, section
+
+
+@app.route("/projects/<int:project_id>/script/<int:section_id>/edit", methods=["POST"])
+@login_required
+def edit_script_section(project_id, section_id):
+    project, section = get_script_section_for_save(project_id, section_id)
+    title = request.form.get("title", "").strip()
+    content = request.form.get("content", "")
+
+    # I check for empty text without stripping the writer's formatting.
+    if not title or len(title) > 150 or not content.strip():
+        flash("Enter a title of 150 characters or fewer and some script content.", "error")
+    else:
+        # I update the existing section instead of creating a second copy.
+        section.title = title
+        section.content = content
+        db.session.commit()
+        flash("Script section updated.", "success")
+
+    return redirect(url_for("project_detail", project_id=project.id) + "#script-workspace")
+
+
+@app.route("/projects/<int:project_id>/script/<int:section_id>/delete", methods=["POST"])
+@login_required
+def delete_script_section(project_id, section_id):
+    project, section = get_script_section_for_save(project_id, section_id)
+
+    db.session.delete(section)
+    db.session.commit()
+    flash("Script section deleted.", "success")
+
+    return redirect(url_for("project_detail", project_id=project.id) + "#script-workspace")
 
 # This route processes the form used to create production tasks.
 # It only accepts POST because it saves new database information.

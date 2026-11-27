@@ -91,7 +91,8 @@
                 <!-- Flash messages from saved or deleted information appear here. -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% for category, message in messages %}
-                        <div class="research-message research-message-{{ category }}" role="status">
+                        <div class="research-message research-message-{{ category }}" role="status"{% if category == "success" %} 
+                        data-auto-dismiss{% endif %}>
                             {{ message }}
                         </div>
                     {% endfor %}
@@ -250,9 +251,16 @@
                                 <div>
                                     <h3>Production Tasks</h3>
 
+                                    {% set task_count = production_tasks|length %}
+
                                     <p>
-                                        Organize recording, editing, review,
-                                        and publication tasks.
+                                        {% if task_count == 0 %}
+                                            No tasks yet
+                                        {% elif task_count == 1 %}
+                                            1 task added
+                                        {% else %}
+                                            {{ task_count }} tasks added
+                                        {% endif %}
                                     </p>
                                 </div>
 
@@ -469,68 +477,75 @@
 
                         <div class="script-section-list">
                             {% for section in script_sections %}
-                                <article class="script-section-card">
-                                    <div class="script-section-heading">
-                                        <div class="script-section-title">
-                                            <span class="script-section-number">
-                                                {{ "%02d"|format(loop.index) }}
-                                            </span>
+                            <article class="script-section-card">
+                                <div class="script-section-heading">
+                                    <div class="script-section-title">
+                                        <span class="script-section-number">
+                                            {{ "%02d"|format(loop.index) }}
+                                        </span>
 
-                                            <div>
-                                                <h3>{{ section.title }}</h3>
-
-                                                <p class="script-section-date">
-                                                    Added {{ section.created_at.strftime("%b %d, %Y") }}
-                                                </p>
-                                            </div>
+                                        <div>
+                                            <h3>{{ section.title }}</h3>
+                                            <p class="script-section-date">
+                                                Added {{ section.created_at.strftime("%b %d, %Y") }}
+                                            </p>
                                         </div>
-
-                                        {% if section.completed %}
-                                            <span class="script-status script-status-complete">
-                                                Completed
-                                            </span>
-                                        {% else %}
-                                            <span class="script-status script-status-progress">
-                                                In progress
-                                            </span>
-                                        {% endif %}
                                     </div>
 
-                                    <div class="script-section-content">
-                                        {{ section.content }}
-                                    </div>
-
-                                    <div class="script-section-footer">
-                                        <span>
-                                            {{ section.content.split()|length }}
-
-                                            {% if section.content.split()|length == 1 %}
-                                                word
-                                            {% else %}
-                                                words
-                                            {% endif %}
-                                        </span>
-
-                                        <span>
-                                            Section {{ loop.index }} of
-                                            {{ script_sections|length }}
-                                        </span>
-                                    </div>
-                                </article>
-
-                            {% else %}
-                                <div class="script-empty-state">
-                                    <div class="script-empty-icon" aria-hidden="true">
-                                        S
-                                    </div>
-
-                                    <h3>No script sections yet</h3>
-
-                                    <p>
-                                        Add your first section using the form to
-                                        begin building your video script.
-                                    </p>
+                                    {% if section.completed %}
+                                        <span class="script-status script-status-complete">Completed</span>
+                                    {% else %}
+                                        <span class="script-status script-status-progress">In progress</span>
+                                    {% endif %}
                                 </div>
+
+                                <div class="script-section-content">{{ section.content }}</div>
+
+                                <div class="script-section-footer">
+                                    {% set word_count = section.content.split()|length %}
+                                    <span>{{ word_count }} {{ "word" if word_count == 1 else "words" }}</span>
+                                    <span>Section {{ loop.index }} of {{ script_sections|length }}</span>
+                                </div>
+
+                                <div class="script-section-actions">
+                                    <details name="script-actions-{{ section.id }}">
+                                        <summary>Edit</summary>
+
+                                        <form method="POST" action="{{ url_for('edit_script_section', project_id=project.id, section_id=section.id) }}">
+                                            <input type="hidden" name="script_form_token" value="{{ session['script_form_token'] }}">
+
+                                            <div class="script-form-group">
+                                                <label for="edit-script-title-{{ section.id }}">Section title</label>
+                                                <input id="edit-script-title-{{ section.id }}" name="title" value="{{ section.title }}" maxlength="150" required>
+                                            </div>
+
+                                            <div class="script-form-group">
+                                                <label for="edit-script-content-{{ section.id }}">Script content</label>
+                                                <textarea id="edit-script-content-{{ section.id }}" name="content" rows="8" required>{{ section.content }}</textarea>
+                                            </div>
+
+                                            <button class="script-submit-button" type="submit">Save changes</button>
+                                        </form>
+                                    </details>
+
+                                    <details name="script-actions-{{ section.id }}">
+                                        <summary>Delete</summary>
+
+                                        <p>Delete “{{ section.title }}”? The text in this section can’t be recovered.</p>
+
+                                        <form method="POST" action="{{ url_for('delete_script_section', project_id=project.id, section_id=section.id) }}">
+                                            <input type="hidden" name="script_form_token" value="{{ session['script_form_token'] }}">
+                                            <button class="research-delete-button" type="submit">Permanently delete section</button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </article>
+                            {% else %}
+                            <div class="script-empty-state">
+                                <div class="script-empty-icon" aria-hidden="true">S</div>
+                                <h3>No script sections yet</h3>
+                                <p>Add your first section using the form to begin building your video script.</p>
+                            </div>
                             {% endfor %}
                         </div>
                     </div>
@@ -567,10 +582,6 @@
                         </div>
                     </div>
 
-                    <!--
-                        The Add Task form stays collapsed until the user clicks
-                        the Add Task button.
-                    -->
                     <details class="production-task-creator">
                         <summary>
                             <span aria-hidden="true">+</span>
@@ -830,11 +841,6 @@
         </div>
     </main>
 
-
-    <!--
-        This script switches between the four workspace panels without
-        reloading the page. It also reads the URL hash after a form saves.
-    -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const workspaceLinks = document.querySelectorAll(
@@ -876,6 +882,13 @@
                     }
                 });
             }
+
+            // I clear success messages after four seconds, but leave errors visible.
+            document.querySelectorAll("[data-auto-dismiss]").forEach(function (message) {
+                window.setTimeout(function () {
+                    message.remove();
+                }, 4000);
+            });
 
             workspaceLinks.forEach(function (link) {
                 link.addEventListener("click", function (event) {
