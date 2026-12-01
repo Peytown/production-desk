@@ -25,11 +25,6 @@
 
     <main class="project-workspace">
         <div class="project-application-layout">
-
-            <!--
-                This sidebar matches the original wireframe. JavaScript uses
-                these links to display one project workspace at a time.
-            -->
             <aside class="project-sidebar">
                 <a class="project-back-link" href="{{ url_for('dashboard') }}">
                     <span aria-hidden="true">←</span>
@@ -87,8 +82,6 @@
             </aside>
 
             <div class="project-workspace-content">
-
-                <!-- Flash messages from saved or deleted information appear here. -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% for category, message in messages %}
                         <div class="research-message research-message-{{ category }}" role="status"{% if category == "success" %} 
@@ -97,7 +90,6 @@
                         </div>
                     {% endfor %}
                 {% endwith %}
-
 
                 <!-- OVERVIEW WORKSPACE -->
                 <section class="project-workspace-panel"
@@ -255,7 +247,6 @@
                     </section>
                 </section>
 
-
                 <!-- RESEARCH WORKSPACE -->
                 <section class="project-workspace-panel"
                          id="research-workspace"
@@ -383,7 +374,6 @@
                         </div>
                     </div>
                 </section>
-
 
                 <!-- SCRIPT WORKSPACE -->
                 <section class="project-workspace-panel"
@@ -531,7 +521,6 @@
                         </div>
                     </div>
                 </section>
-
 
                 <!-- PRODUCTION WORKSPACE -->
                 <section class="project-workspace-panel"
@@ -753,7 +742,6 @@
                             </div>
                         </section>
 
-
                         <!-- EDITING COLUMN -->
                         {% set editing_tasks = production_tasks
                             |selectattr("category", "equalto", "Editing")
@@ -861,7 +849,6 @@
                                 {% endfor %}
                             </div>
                         </section>
-
 
                         <!-- REVIEW AND PUBLISH COLUMN -->
                         {% set review_tasks = production_tasks
@@ -1021,14 +1008,12 @@
                         const completionForms = document.querySelectorAll("form.production-task-actions");
             const changedTaskKey = "production-desk:changed-task";
 
-            // Remember which task was submitted before Flask reloads the page.
             completionForms.forEach((form) => {
                 form.addEventListener("submit", () => {
                     sessionStorage.setItem(changedTaskKey, form.action);
                 });
             });
 
-            // Highlight that same card once, after the page comes back.
             const changedTask = sessionStorage.getItem(changedTaskKey);
             sessionStorage.removeItem(changedTaskKey);
 
@@ -1040,7 +1025,6 @@
                 changedForm?.closest(".production-task-card")?.classList.add("production-task-just-changed");
             }
 
-            // I clear success messages after four seconds, but leave errors visible.
             document.querySelectorAll("[data-auto-dismiss]").forEach(function (message) {
                 window.setTimeout(function () {
                     message.remove();

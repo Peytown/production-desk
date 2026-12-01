@@ -11,20 +11,14 @@
     --shadow: 0 22px 55px rgba(36, 46, 56, 0.12);
 }
 
-
-/* Include padding and borders when calculating element dimensions. */
 * {
     box-sizing: border-box;
 }
 
-
-/* Smoothly scroll to page sections when an anchor link is clicked. */
 html {
     scroll-behavior: smooth;
 }
 
-
-/* Global page appearance. */
 body {
     margin: 0;
     color: var(--text);
@@ -32,8 +26,6 @@ body {
     font-family: "Inter", sans-serif;
 }
 
-
-/* Remove the default underline and blue color from links. */
 a {
     color: inherit;
     text-decoration: none;
@@ -54,8 +46,6 @@ a {
     background: rgba(247, 245, 244, 0.95);
 }
 
-
-/* Production Desk in the upper left corner of the page (possible change if there is a logo). */
 .logo {
     font-family: "Space Grotesk", sans-serif;
     font-size: 1.55rem;
@@ -63,8 +53,6 @@ a {
     letter-spacing: -0.04em;
 }
 
-
-/* Arrange the navigation links in one horizontal row. */
 .site-nav {
     display: flex;
     align-items: center;
@@ -74,8 +62,6 @@ a {
     font-weight: 500;
 }
 
-
-/* Change regular navigation links when the mouse hovers over them. */
 .site-nav > a:not(.button):hover {
     color: var(--primary);
 }
@@ -101,29 +87,22 @@ a {
     transition: 150ms ease;
 }
 
-/* Give buttons visual feedback when the mouse hovers over them. Might adjust a bit more later. */
 .button:hover {
     background: var(--primary-dark);
     border-color: var(--primary-dark);
     transform: translateY(-2px);
 }
 
-
-/* Create account button used inside the header navigation. */
 .button-small {
     min-height: 46px;
     padding: 0 21px;
 }
 
-
-/* Outlined version of the regular button. */
 .button-secondary {
     color: var(--primary);
     background: transparent;
 }
 
-
-/* Fill the secondary button when the user hovers over it. */
 .button-secondary:hover {
     color: white;
 }
@@ -145,8 +124,6 @@ a {
     gap: 90px;
 }
 
-
-/* Small introductory label above the main heading. */
 .eyebrow {
     margin-bottom: 18px;
 
@@ -158,15 +135,11 @@ a {
     text-transform: uppercase;
 }
 
-
-/* Use Space Grotesk for the most important headings. Could change it depending on text feedback. */
 h1,
 h2 {
     font-family: "Space Grotesk", sans-serif;
 }
 
-
-/* Main landing-page headline. */
 h1 {
     max-width: 720px;
     margin: 0;
@@ -176,8 +149,6 @@ h1 {
     letter-spacing: -0.055em;
 }
 
-
-/* Supporting paragraph underneath the main headline. */
 .hero-description {
     max-width: 610px;
     margin: 28px 0 0;
@@ -188,8 +159,6 @@ h1 {
     line-height: 1.65;
 }
 
-
-/* Arrange the two main calls to action beside each other. */
 .hero-actions {
     margin-top: 38px;
 
@@ -200,8 +169,6 @@ h1 {
 
 /* -------- Project preview -------- */
 
-
-/* Main project preview panel shown on the right side of the hero. */
 .project-preview {
     padding: 30px;
 
@@ -212,16 +179,12 @@ h1 {
     box-shadow: var(--shadow);
 }
 
-
-/* Arrange the project title and status badge in one row. */
 .preview-heading {
     display: flex;
     justify-content: space-between;
     gap: 20px;
 }
 
-
-/* Small uppercase labels used throughout the preview. */
 .preview-label,
 .card-label {
     margin: 0 0 7px;
@@ -234,15 +197,11 @@ h1 {
     text-transform: uppercase;
 }
 
-
-/* Project title inside the preview panel. */
 .preview-heading h2 {
     margin: 0;
     font-size: 1.3rem;
 }
 
-
-/* Current project-status badge. */
 .status {
     height: fit-content;
     padding: 7px 11px;
@@ -256,8 +215,6 @@ h1 {
     font-weight: 700;
 }
 
-
-/* Text displayed above the progress bar. */
 .progress-label {
     margin-top: 28px;
 
@@ -268,8 +225,6 @@ h1 {
     font-size: 0.85rem;
 }
 
-
-/* Empty background portion of the project progress bar. */
 .progress-track {
     height: 9px;
     margin: 10px 0 24px;
@@ -279,13 +234,6 @@ h1 {
     background: #e8ebee;
 }
 
-
-/*
-    Filled portion of the progress bar.
-
-    (The width currently matches the example value of 60%.
-    This will eventually be calculated using real project data when logged in.)
-*/
 .progress-value {
     width: 0;
     transition: width 0.6s ease;
@@ -295,8 +243,6 @@ h1 {
     background: var(--primary);
 }
 
-
-/* Research and script summary cards. */
 .preview-card {
     min-height: 95px;
     margin-top: 14px;
@@ -310,14 +256,10 @@ h1 {
     border-radius: 16px;
 }
 
-
-/* Remove the default paragraph margins inside preview cards. */
 .preview-card p {
     margin: 0;
 }
 
-
-/* Vertical colored line shown inside each summary card. */
 .card-accent {
     width: 11px;
     height: 52px;
@@ -326,14 +268,11 @@ h1 {
     border-radius: 999px;
 }
 
-
-/* Research card accent color. */
 .research-accent {
     background: var(--blue-light);
 }
 
 
-/* Script card accent color. */
 .writing-accent {
     background: var(--lavender);
 }
@@ -341,15 +280,12 @@ h1 {
 
 /* -------- Fades -------- */
 
-
-/* Elements enter the page by fading upward slightly. */
 .fade-in {
     opacity: 0;
     transform: translateY(16px);
     animation: fade-in-up 0.7s ease forwards;
 }
 
-/* Stagger the entrance of different page elements. */
 .fade-delay-1 {
     animation-delay: 0.1s;
 }
@@ -366,7 +302,6 @@ h1 {
     animation-delay: 0.65s;
 }
 
-/* Final position for the fade-in animation. */
 @keyframes fade-in-up {
     from {
         opacity: 0;
@@ -379,10 +314,6 @@ h1 {
     }
 }
 
-/*
-    Both headline copies occupy the same space. The hidden copy
-    prevents the page from moving while letters are added.
-*/
 .typing-heading {
     display: grid;
 }
@@ -395,7 +326,6 @@ h1 {
     visibility: hidden;
 }
 
-/* The cursor appears only while JavaScript is typing. */
 .heading-typed.is-typing::after {
     content: "";
     display: inline-block;
@@ -413,10 +343,6 @@ h1 {
     }
 }
 
-/*
-    Respect users who have disabled motion effects in their
-    operating-system accessibility settings.
-*/
 @media (prefers-reduced-motion: reduce) {
     .fade-in {
         opacity: 1;
@@ -433,12 +359,6 @@ h1 {
 
 /* -------- Responsive layout -------- */
 
-
-/*
-    Tablet layout:
-    Stack the hero content and preview vertically and simplify navigation.
-    Have yet to truly test the mobile side, as that isn't the main focus at the moment.
-*/
 @media (max-width: 850px) {
     .site-nav > a:not(.button) {
         display: none;
@@ -451,11 +371,6 @@ h1 {
     }
 }
 
-
-/*
-    Mobile layout:
-    Reduce horizontal spacing and make the call-to-action buttons full width.
-*/
 @media (max-width: 520px) {
     .site-header {
         padding-inline: 20px;
@@ -493,7 +408,6 @@ h1 {
     color: #17151d;
 }
 
-/* Top application navigation. */
 .dashboard-header {
     display: flex;
     align-items: center;
@@ -550,7 +464,6 @@ h1 {
     background-color: #8e7cc3;
 }
 
-/* Main dashboard content. */
 .dashboard-main {
     width: min(1180px, 90%);
     margin: 0 auto;
@@ -604,7 +517,6 @@ h1 {
     box-shadow: 0 12px 24px rgba(23, 21, 29, 0.2);
 }
 
-/* Dashboard sections. */
 .dashboard-section {
     margin-top: 2.75rem;
 }
@@ -617,7 +529,6 @@ h1 {
     font-weight: 500;
 }
 
-/* Active project cards. */
 .dashboard-project-grid {
     display: grid;
     grid-template-columns: repeat(
@@ -655,7 +566,6 @@ h1 {
     font-weight: 500;
 }
 
-/* Project progress indicator. */
 .dashboard-progress-track {
     width: 100%;
     height: 8px;
@@ -705,7 +615,6 @@ h1 {
     color: #ffffff;
 }
 
-/* Empty and archived states. */
 .dashboard-empty-state,
 .dashboard-archive-empty {
     padding: 1.5rem;
@@ -728,8 +637,6 @@ h1 {
     font-size: 0.875rem;
 }
 
-/* Stack dashboard elements on smaller screens. 
-Really like the look of this, probably won't change. */
 @media (max-width: 700px) {
     .dashboard-header {
         align-items: flex-start;
@@ -2105,11 +2012,6 @@ Really like the look of this, probably won't change. */
     font-size: 13px;
 }
 
-
-/* =========================================================
-   SWITCHABLE WORKSPACE PANELS
-   ========================================================= */
-
 .project-workspace-panel[hidden] {
     display: none !important;
 }
@@ -2138,11 +2040,6 @@ Really like the look of this, probably won't change. */
     margin-top: 56px;
 }
 
-
-/* =========================================================
-   PRODUCTION PLACEHOLDER
-   ========================================================= */
-
 .project-coming-next-panel {
     display: flex;
     min-height: 330px;
@@ -2169,12 +2066,6 @@ Really like the look of this, probably won't change. */
     color: #687080;
     line-height: 1.65;
 }
-
-
-/* =========================================================
-   RESPONSIVE PROJECT LAYOUT
-   On smaller screens, the sidebar becomes a horizontal menu.
-   ========================================================= */
 
 @media (max-width: 900px) {
     .project-application-layout {
@@ -2263,11 +2154,6 @@ Really like the look of this, probably won't change. */
 .production-workspace-summary span {
     font-size: 14px;
 }
-
-
-/* =========================================================
-   ADD TASK FORM
-   ========================================================= */
 
 .production-task-creator {
     margin-bottom: 26px;
