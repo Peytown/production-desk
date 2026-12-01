@@ -707,6 +707,14 @@ def project_detail(project_id):
         production_statement
     ).scalars().all()
 
+        # I calculate progress from the saved tasks whenever the page loads.
+    total_tasks = len(production_tasks)
+    completed_tasks = sum(1 for task in production_tasks if task.completed)
+
+    production_progress = (
+        round(completed_tasks * 100 / total_tasks) if total_tasks else 0
+    )
+
     if "script_form_token" not in session:
         session["script_form_token"] = token_urlsafe(32)
 
@@ -718,6 +726,9 @@ def project_detail(project_id):
         research_notes=research_notes,
         script_sections=script_sections,
         production_tasks=production_tasks,
+        total_tasks=total_tasks,
+        completed_tasks=completed_tasks,
+        production_progress=production_progress,
     )
 
 
@@ -1148,6 +1159,107 @@ def create_project():
         error=error,
     )
 
+@app.route(
+    "/projects/<int:project_id>/production/<int:task_id>/completion",
+    methods=["POST"],
+)
+@login_required
+def set_production_task_completion(project_id, task_id):
+    expected_token = session.get("script_form_token", "")
+    submitted_token = request.form.get("script_form_token", "")
+
+    if not expected_token or not compare_digest(
+        expected_token.encode(), submitted_token.encode()
+    ):
+        abort(400)
+
+    # I check that the user owns the project and that the task belongs to it.
+    project = get_current_user_project(project_id)
+    statement = db.select(ProductionTask).where(
+        ProductionTask.id == task_id,
+        ProductionTask.project_id == project.id,
+    )
+    task = db.session.execute(statement).scalar_one_or_none()
+
+    if task is None:
+        abort(404)
+
+    # I save the specific state the button requested.
+    completed = request.form.get("completed")
+    if completed not in {"yes", "no"}:
+        abort(400)
+
+    task.completed = completed == "yes"
+    db.session.commit()
+
+    return redirect(
+        url_for("project_detail", project_id=project.id) + "#production-workspace"
+    )
+
+@app.route(
+    "/projects/<int:project_id>/production/<int:task_id>/edit",
+    methods=["POST"],
+)
+@login_required
+def edit_production_task(project_id, task_id):
+    expected_token = session.get("script_form_token", "")
+    submitted_token = request.form.get("script_form_token", "")
+
+    if not expected_token or not compare_digest(
+        expected_token.encode(), submitted_token.encode()
+    ):
+        abort(400)
+
+    # I check that the user owns the project and that the task belongs to it.
+    project = get_current_user_project(project_id)
+    statement = db.select(ProductionTask).where(
+        ProductionTask.id == task_id,
+        ProductionTask.project_id == project.id,
+    )
+    task = db.session.execute(statement).scalar_one_or_none()
+
+    if task is None:
+        abort(404)
+
+    title = request.form.get("title", "").strip()
+    category = request.form.get("category", "")
+    priority = request.form.get("priority", "")
+    due_date_text = request.form.get("due_date", "").strip()
+
+    return_url = url_for(
+        "project_detail", project_id=project.id
+    ) + "#production-workspace"
+
+    if not title or len(title) > 150:
+        flash("Enter a task title of 150 characters or fewer.", "error")
+        return redirect(return_url)
+
+    if category not in {"Recording", "Editing", "Review & Publish"}:
+        flash("Choose a valid task category.", "error")
+        return redirect(return_url)
+
+    if priority not in {"Low", "Normal", "High"}:
+        flash("Choose a valid priority.", "error")
+        return redirect(return_url)
+
+    try:
+        due_date = (
+            datetime.strptime(due_date_text, "%Y-%m-%d").date()
+            if due_date_text else None
+        )
+    except ValueError:
+        flash("Enter a valid task due date.", "error")
+        return redirect(return_url)
+
+    # I update the existing task and leave its completion status alone.
+    task.title = title
+    task.category = category
+    task.priority = priority
+    task.due_date = due_date
+    db.session.commit()
+
+    flash("Production task updated.", "success")
+    return redirect(return_url)
 
 # I only want Flask's development server to start when I run
 # this file directly, not when another file imports it.

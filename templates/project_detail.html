@@ -130,7 +130,7 @@
                             </div>
 
                             <span class="project-progress-percentage">
-                                {{ project.progress }}%
+                                {{ production_progress }}%
                             </span>
                         </div>
 
@@ -139,10 +139,10 @@
                              aria-label="{{ project.title }} progress"
                              aria-valuemin="0"
                              aria-valuemax="100"
-                             aria-valuenow="{{ project.progress }}">
+                             aria-valuenow="{{ production_progress }}">
 
                             <div class="project-progress-value"
-                                 style="width: {{ project.progress }}%;">
+                                 style="width: {{ production_progress }}%;">
                             </div>
                         </div>
 
@@ -710,6 +710,58 @@
                                                 <strong>Not completed</strong>
                                             {% endif %}
                                         </div>
+
+                                        <form class="production-task-actions"
+                                            method="POST"
+                                            action="{{ url_for('set_production_task_completion', project_id=project.id, task_id=task.id) }}">
+                                            <input type="hidden" name="script_form_token" value="{{ session['script_form_token'] }}">
+
+                                            <button class="production-completion-button"
+                                                    type="submit"
+                                                    name="completed"
+                                                    value="{{ 'no' if task.completed else 'yes' }}">
+                                                {{ "Mark incomplete" if task.completed else "Mark complete" }}
+                                            </button>
+                                        </form>
+
+                                        <details class="production-task-edit">
+                                            <summary class="production-completion-button">Edit task</summary>
+
+                                            <form method="POST" action="{{ url_for('edit_production_task', project_id=project.id, task_id=task.id) }}">
+                                                <input type="hidden" name="script_form_token" value="{{ session['script_form_token'] }}">
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-title-{{ task.id }}">Task title</label>
+                                                    <input id="edit-task-title-{{ task.id }}" name="title" value="{{ task.title }}" maxlength="150" required>
+                                                </div>
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-category-{{ task.id }}">Category</label>
+                                                    <select id="edit-task-category-{{ task.id }}" name="category" required>
+                                                        {% for category in ["Recording", "Editing", "Review & Publish"] %}
+                                                            <option value="{{ category }}"{% if task.category == category %} selected{% endif %}>{{ category }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-priority-{{ task.id }}">Priority</label>
+                                                    <select id="edit-task-priority-{{ task.id }}" name="priority" required>
+                                                        {% for priority in ["Low", "Normal", "High"] %}
+                                                            <option value="{{ priority }}"{% if task.priority == priority %} selected{% endif %}>{{ priority }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-date-{{ task.id }}">Due date (optional)</label>
+                                                    <input id="edit-task-date-{{ task.id }}" name="due_date" type="date" value="{{ task.due_date.isoformat() if task.due_date else '' }}">
+                                                </div>
+
+                                                <button class="production-completion-button" type="submit">Save changes</button>
+                                            </form>
+                                        </details>
+
                                     </article>
 
                                 {% else %}
@@ -768,6 +820,57 @@
                                                 <strong>Not completed</strong>
                                             {% endif %}
                                         </div>
+
+                                        <form class="production-task-actions"
+                                            method="POST"
+                                            action="{{ url_for('set_production_task_completion', project_id=project.id, task_id=task.id) }}">
+                                            <input type="hidden" name="script_form_token" value="{{ session['script_form_token'] }}">
+
+                                            <button class="production-completion-button"
+                                                    type="submit"
+                                                    name="completed"
+                                                    value="{{ 'no' if task.completed else 'yes' }}">
+                                                {{ "Mark incomplete" if task.completed else "Mark complete" }}
+                                            </button>
+                                        </form>
+                                        
+                                        <details class="production-task-edit">
+                                            <summary class="production-completion-button">Edit task</summary>
+
+                                            <form method="POST" action="{{ url_for('edit_production_task', project_id=project.id, task_id=task.id) }}">
+                                                <input type="hidden" name="script_form_token" value="{{ session['script_form_token'] }}">
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-title-{{ task.id }}">Task title</label>
+                                                    <input id="edit-task-title-{{ task.id }}" name="title" value="{{ task.title }}" maxlength="150" required>
+                                                </div>
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-category-{{ task.id }}">Category</label>
+                                                    <select id="edit-task-category-{{ task.id }}" name="category" required>
+                                                        {% for category in ["Recording", "Editing", "Review & Publish"] %}
+                                                            <option value="{{ category }}"{% if task.category == category %} selected{% endif %}>{{ category }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-priority-{{ task.id }}">Priority</label>
+                                                    <select id="edit-task-priority-{{ task.id }}" name="priority" required>
+                                                        {% for priority in ["Low", "Normal", "High"] %}
+                                                            <option value="{{ priority }}"{% if task.priority == priority %} selected{% endif %}>{{ priority }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-date-{{ task.id }}">Due date (optional)</label>
+                                                    <input id="edit-task-date-{{ task.id }}" name="due_date" type="date" value="{{ task.due_date.isoformat() if task.due_date else '' }}">
+                                                </div>
+
+                                                <button class="production-completion-button" type="submit">Save changes</button>
+                                            </form>
+                                        </details>
                                     </article>
 
                                 {% else %}
@@ -826,6 +929,57 @@
                                                 <strong>Not completed</strong>
                                             {% endif %}
                                         </div>
+
+                                        <form class="production-task-actions"
+                                            method="POST"
+                                            action="{{ url_for('set_production_task_completion', project_id=project.id, task_id=task.id) }}">
+                                            <input type="hidden" name="script_form_token" value="{{ session['script_form_token'] }}">
+
+                                            <button class="production-completion-button"
+                                                    type="submit"
+                                                    name="completed"
+                                                    value="{{ 'no' if task.completed else 'yes' }}">
+                                                {{ "Mark incomplete" if task.completed else "Mark complete" }}
+                                            </button>
+                                        </form>
+                                        
+                                        <details class="production-task-edit">
+                                            <summary class="production-completion-button">Edit task</summary>
+
+                                            <form method="POST" action="{{ url_for('edit_production_task', project_id=project.id, task_id=task.id) }}">
+                                                <input type="hidden" name="script_form_token" value="{{ session['script_form_token'] }}">
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-title-{{ task.id }}">Task title</label>
+                                                    <input id="edit-task-title-{{ task.id }}" name="title" value="{{ task.title }}" maxlength="150" required>
+                                                </div>
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-category-{{ task.id }}">Category</label>
+                                                    <select id="edit-task-category-{{ task.id }}" name="category" required>
+                                                        {% for category in ["Recording", "Editing", "Review & Publish"] %}
+                                                            <option value="{{ category }}"{% if task.category == category %} selected{% endif %}>{{ category }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-priority-{{ task.id }}">Priority</label>
+                                                    <select id="edit-task-priority-{{ task.id }}" name="priority" required>
+                                                        {% for priority in ["Low", "Normal", "High"] %}
+                                                            <option value="{{ priority }}"{% if task.priority == priority %} selected{% endif %}>{{ priority }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+
+                                                <div class="script-form-group">
+                                                    <label for="edit-task-date-{{ task.id }}">Due date (optional)</label>
+                                                    <input id="edit-task-date-{{ task.id }}" name="due_date" type="date" value="{{ task.due_date.isoformat() if task.due_date else '' }}">
+                                                </div>
+
+                                                <button class="production-completion-button" type="submit">Save changes</button>
+                                            </form>
+                                        </details>
                                     </article>
 
                                 {% else %}
@@ -881,6 +1035,28 @@
                         }
                     }
                 });
+            }
+
+                        const completionForms = document.querySelectorAll("form.production-task-actions");
+            const changedTaskKey = "production-desk:changed-task";
+
+            // Remember which task was submitted before Flask reloads the page.
+            completionForms.forEach((form) => {
+                form.addEventListener("submit", () => {
+                    sessionStorage.setItem(changedTaskKey, form.action);
+                });
+            });
+
+            // Highlight that same card once, after the page comes back.
+            const changedTask = sessionStorage.getItem(changedTaskKey);
+            sessionStorage.removeItem(changedTaskKey);
+
+            if (changedTask) {
+                const changedForm = [...completionForms].find(
+                    (form) => form.action === changedTask
+                );
+
+                changedForm?.closest(".production-task-card")?.classList.add("production-task-just-changed");
             }
 
             // I clear success messages after four seconds, but leave errors visible.

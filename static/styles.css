@@ -2974,3 +2974,86 @@ html {
     border-color: #9f303b;
     color: #fff;
 }
+
+.production-task-actions {
+    margin-top: 12px;
+}
+
+.production-completion-button {
+    padding: 6px 10px;
+    border: 1px solid #ddd7e5;
+    border-radius: 8px;
+    background: #f7f3fb;
+    color: #67458f;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.production-completion-button:hover {
+    background: #eee6f7;
+}
+
+.production-completion-button:focus-visible {
+    outline: 2px solid #74529c;
+    outline-offset: 2px;
+}
+
+/* Bring the completed card back to full brightness over its undo button. */
+.production-task-completed {
+    transition: opacity 150ms ease;
+}
+
+.production-task-completed:has(.production-completion-button:hover),
+.production-task-completed:has(.production-completion-button:focus-visible) {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .production-task-completed {
+        transition: none;
+    }
+}
+.production-task-edit {
+    margin-top: 8px;
+}
+
+.production-task-edit > summary {
+    display: inline-block;
+    list-style: none;
+}
+
+.production-task-edit > summary::-webkit-details-marker {
+    display: none;
+}
+
+.production-task-edit[open] > summary {
+    background: #67458f;
+    color: #fff;
+}
+
+.production-task-edit > form {
+    margin-top: 12px;
+}
+
+.production-task-edit select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d2ccd9;
+    border-radius: 8px;
+    background: #faf9fc;
+    color: inherit;
+    font: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .production-task-just-changed {
+        animation: production-task-highlight 450ms ease-out;
+    }
+
+    @keyframes production-task-highlight {
+        from { background-color: #eee6f7; }
+        to   { background-color: #fff; }
+    }
+}
