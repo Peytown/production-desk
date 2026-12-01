@@ -101,82 +101,95 @@
 
                 <!-- OVERVIEW WORKSPACE -->
                 <section class="project-workspace-panel"
-                         id="overview-workspace"
-                         data-workspace-panel>
+                        id="overview-workspace"
+                        data-workspace-panel>
 
                     <section class="project-heading-section">
                         <div class="project-heading-content">
                             <p class="dashboard-eyebrow">Project overview</p>
-
                             <h1>{{ project.title }}</h1>
-
-                            <p class="project-objective">
-                                {{ project.objective }}
-                            </p>
+                            <p class="project-objective">{{ project.objective }}</p>
                         </div>
 
-                        <span class="project-stage-badge">
-                            {{ project.stage }}
-                        </span>
+                        <span class="project-stage-badge">{{ project.stage }}</span>
                     </section>
 
-                    <section class="project-overview-card"
-                             aria-labelledby="project-overview-heading">
+                    <div class="project-overview-grid">
+                        <section class="project-overview-card"
+                                aria-labelledby="project-overview-heading">
+                            <div class="project-overview-heading">
+                                <div>
+                                    <p class="project-card-label">Project overview</p>
+                                    <h2 id="project-overview-heading">Current progress</h2>
+                                </div>
 
-                        <div class="project-overview-heading">
-                            <div>
-                                <p class="project-card-label">Project overview</p>
-                                <h2 id="project-overview-heading">Current progress</h2>
+                                <span class="project-progress-percentage">{{ production_progress }}%</span>
                             </div>
 
-                            <span class="project-progress-percentage">
-                                {{ production_progress }}%
-                            </span>
-                        </div>
-
-                        <div class="project-progress-track"
-                             role="progressbar"
-                             aria-label="{{ project.title }} progress"
-                             aria-valuemin="0"
-                             aria-valuemax="100"
-                             aria-valuenow="{{ production_progress }}">
-
-                            <div class="project-progress-value"
-                                 style="width: {{ production_progress }}%;">
-                            </div>
-                        </div>
-
-                        <div class="project-overview-details">
-                            <div class="project-overview-detail">
-                                <span>Current stage</span>
-                                <strong>{{ project.stage }}</strong>
+                            <div class="project-progress-track"
+                                role="progressbar"
+                                aria-label="Production task progress"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow="{{ production_progress }}">
+                                <div class="project-progress-value"
+                                    style="width: {{ production_progress }}%;"></div>
                             </div>
 
-                            <div class="project-overview-detail">
-                                <span>Target date</span>
+                            <div class="project-overview-details">
+                                <div class="project-overview-detail">
+                                    <span>Current stage</span>
+                                    <strong>{{ project.stage }}</strong>
+                                </div>
 
-                                <strong>
-                                    {% if project.due_date %}
-                                        {{ project.due_date.strftime("%B %d, %Y") }}
-                                    {% else %}
-                                        No deadline
-                                    {% endif %}
-                                </strong>
+                                <div class="project-overview-detail">
+                                    <span>Target date</span>
+                                    <strong>
+                                        {% if project.due_date %}
+                                            {{ project.due_date.strftime("%B %d, %Y") }}
+                                        {% else %}
+                                            No deadline
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                                <div class="project-overview-detail">
+                                    <span>Project status</span>
+                                    <strong>{{ "Archived" if project.archived else "Active" }}</strong>
+                                </div>
                             </div>
+                        </section>
 
-                            <div class="project-overview-detail">
-                                <span>Project status</span>
+                        <aside class="project-up-next" aria-labelledby="project-up-next-heading">
+                            <h2 id="project-up-next-heading">Up next</h2>
 
-                                <strong>
-                                    {% if project.archived %}
-                                        Archived
-                                    {% else %}
-                                        Active
-                                    {% endif %}
-                                </strong>
-                            </div>
-                        </div>
-                    </section>
+                            <ul class="project-up-next-list">
+                                {% for task in upcoming_tasks %}
+                                    <li>
+                                        <strong>{{ task.title }}</strong>
+                                        <span class="project-up-next-date">
+                                            {% if task.due_date < today %}
+                                                <span class="project-up-next-overdue">Overdue ·</span>
+                                            {% elif task.due_date == today %}
+                                                Due today ·
+                                            {% else %}
+                                                Due
+                                            {% endif %}
+                                            <time datetime="{{ task.due_date.isoformat() }}">
+                                                {{ task.due_date.strftime("%b %d, %Y") }}
+                                            </time>
+                                        </span>
+                                    </li>
+                                {% else %}
+                                    <li class="project-up-next-date">No upcoming deadlines.</li>
+                                {% endfor %}
+                            </ul>
+
+                            <a class="project-tool-link" href="#production-workspace" data-workspace-link="production-workspace">
+                                View production board →
+                            </a>
+                        </aside>
+                    </div>
 
                     <section class="project-dashboard-summary">
                         <div class="project-section-heading">
@@ -185,74 +198,44 @@
                                 <h2>Build your project</h2>
                             </div>
 
-                            <p>
-                                Keep each part of the video connected in one place.
-                            </p>
+                            <p>Keep each part of the video connected in one place.</p>
                         </div>
 
                         <div class="project-tool-grid">
                             <article class="project-tool-card">
-                                <div class="project-tool-icon project-research-icon" aria-hidden="true">
-                                    R
-                                </div>
+                                <div class="project-tool-icon project-research-icon" aria-hidden="true">R</div>
 
                                 <div>
                                     <h3>Research</h3>
-
-                                    <p>
-                                        {{ research_notes|length }}
-
-                                        {% if research_notes|length == 1 %}
-                                            note saved
-                                        {% else %}
-                                            notes saved
-                                        {% endif %}
-                                    </p>
+                                    {% set note_count = research_notes|length %}
+                                    <p>{{ note_count }} {{ "note" if note_count == 1 else "notes" }} saved</p>
                                 </div>
 
-                                <a class="project-tool-link"
-                                   href="#research-workspace"
-                                   data-workspace-link="research-workspace">
+                                <a class="project-tool-link" href="#research-workspace" data-workspace-link="research-workspace">
                                     Open Research
                                 </a>
                             </article>
 
                             <article class="project-tool-card">
-                                <div class="project-tool-icon project-script-icon" aria-hidden="true">
-                                    S
-                                </div>
+                                <div class="project-tool-icon project-script-icon" aria-hidden="true">S</div>
 
                                 <div>
                                     <h3>Script</h3>
-
-                                    <p>
-                                        {{ script_sections|length }}
-
-                                        {% if script_sections|length == 1 %}
-                                            section saved
-                                        {% else %}
-                                            sections saved
-                                        {% endif %}
-                                    </p>
+                                    {% set section_count = script_sections|length %}
+                                    <p>{{ section_count }} {{ "section" if section_count == 1 else "sections" }} saved</p>
                                 </div>
 
-                                <a class="project-tool-link"
-                                   href="#script-workspace"
-                                   data-workspace-link="script-workspace">
+                                <a class="project-tool-link" href="#script-workspace" data-workspace-link="script-workspace">
                                     Open Script
                                 </a>
                             </article>
 
                             <article class="project-tool-card">
-                                <div class="project-tool-icon project-tasks-icon" aria-hidden="true">
-                                    T
-                                </div>
+                                <div class="project-tool-icon project-tasks-icon" aria-hidden="true">T</div>
 
                                 <div>
                                     <h3>Production Tasks</h3>
-
                                     {% set task_count = production_tasks|length %}
-
                                     <p>
                                         {% if task_count == 0 %}
                                             No tasks yet
@@ -264,9 +247,7 @@
                                     </p>
                                 </div>
 
-                                <a class="project-tool-link"
-                                   href="#production-workspace"
-                                   data-workspace-link="production-workspace">
+                                <a class="project-tool-link" href="#production-workspace" data-workspace-link="production-workspace">
                                     Open Production
                                 </a>
                             </article>

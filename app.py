@@ -715,6 +715,14 @@ def project_detail(project_id):
         round(completed_tasks * 100 / total_tasks) if total_tasks else 0
     )
 
+# I only show unfinished tasks that have a due date.
+    today = datetime.now().date()
+    upcoming_tasks = sorted(
+        (task for task in production_tasks if not task.completed and task.due_date is not None),
+        key=lambda task: (task.due_date, task.id),
+    )[:3]
+
+
     if "script_form_token" not in session:
         session["script_form_token"] = token_urlsafe(32)
 
@@ -729,6 +737,8 @@ def project_detail(project_id):
         total_tasks=total_tasks,
         completed_tasks=completed_tasks,
         production_progress=production_progress,
+        upcoming_tasks=upcoming_tasks,
+        today=today,
     )
 
 

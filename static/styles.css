@@ -3057,3 +3057,82 @@ html {
         to   { background-color: #fff; }
     }
 }
+
+.project-overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 250px);
+    gap: 20px;
+    align-items: start;
+}
+
+.project-up-next {
+    padding: 22px;
+    border: 1px solid #d9d4df;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.project-up-next h2 {
+    margin: 0 0 12px;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 20px;
+}
+
+.project-up-next-list {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+}
+
+.project-up-next-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid #eeeaf1;
+    overflow-wrap: anywhere;
+}
+
+.project-up-next-list strong {
+    display: block;
+    font-size: 14px;
+}
+
+.project-up-next-date {
+    display: block;
+    margin-top: 4px;
+    color: #687080;
+    font-size: 12px;
+}
+
+.project-up-next-overdue {
+    color: #9f303b;
+    font-weight: 700;
+}
+
+@media (max-width: 1200px) {
+    .project-overview-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+#overview-workspace .project-progress-value {
+    background: linear-gradient(90deg, #8b76c6, #a4c7e8, #8b76c6);
+    background-size: 200% 100%;
+    transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #overview-workspace:not([hidden]) .project-progress-value {
+        animation:
+            overview-progress-fill 450ms ease-out,
+            overview-progress-flow 4s ease-in-out infinite;
+    }
+}
+
+@keyframes overview-progress-fill {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+@keyframes overview-progress-flow {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+}
