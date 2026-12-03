@@ -46,6 +46,7 @@
 
             <div class="dashboard-project-grid">
                 {% for project in active_projects %}
+                    {% set progress = progress_by_project[project.id] %}
                     <article class="dashboard-project-card">
                         <h3>{{ project.title }}</h3>
 
@@ -67,20 +68,14 @@
                             </span>
                         </div>
 
-                        <div class="dashboard-progress-track" role="progressbar" aria-label="{{ project.title }} progress"
-                            aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ project.progress }}">
-                            <div class="dashboard-progress-value" style="width: {{ project.progress }}%;">
-                            </div>
+                        <div class="dashboard-progress-track" role="progressbar" aria-label="{{ project.title }} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}">
+                            <div class="dashboard-progress-value" style="width: {{ progress }}%;"></div>
                         </div>
 
                         <div class="dashboard-card-footer">
-                            <span class="dashboard-progress-number">
-                                {{ project.progress }}%
-                            </span>
+                            <span class="dashboard-progress-number">{{ progress }}%</span>
 
-                            <a class="dashboard-open-button" href="{{ url_for('project_detail', project_id=project.id) }}">
-                                Open Project
-                            </a>
+                            <a class="dashboard-open-button" href="{{ url_for('project_detail', project_id=project.id) }}">Open Project</a>
                         </div>
                     </article>
                 {% else %}
@@ -104,6 +99,7 @@
             {% if archived_projects %}
                 <div class="dashboard-project-grid">
                     {% for project in archived_projects %}
+                    {% set progress = progress_by_project[project.id] %}
                         <article class="dashboard-project-card">
                             <h3>{{ project.title }}</h3>
 

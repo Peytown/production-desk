@@ -616,7 +616,6 @@ def logout():
 def profile():
     return render_template("profile.html")
 
-
 # A user must be logged in before they can view the dashboard.
 @app.route("/dashboard")
 @login_required
@@ -653,12 +652,28 @@ def dashboard():
         archived_statement
     ).scalars().all()
 
+        # Calculate production progress for each active project.
+    progress_by_project = {}
+
+    for project in active_projects:
+        task_statement = db.select(ProductionTask).where(
+            ProductionTask.project_id == project.id
+        )
+        tasks = db.session.execute(task_statement).scalars().all()
+
+        completed_count = sum(1 for task in tasks if task.completed)
+
+        progress_by_project[project.id] = (
+            round(completed_count / len(tasks) * 100) if tasks else 0
+        )
+
     # I am giving both project lists to dashboard.html so Jinja
     # can generate only this user's project cards.
     return render_template(
         "dashboard.html",
         active_projects=active_projects,
         archived_projects=archived_projects,
+        progress_by_project=progress_by_project,
     )
 
 # This page displays one individual project.
